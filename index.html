@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>記録用青北 | ボウリング記録・分析</title>
+
+  <!-- iOS Safari PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="記録用青北">
+  <meta name="theme-color" content="#070D1A">
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (Offline-First, Zero External Dependencies)
+       ========================================================================= */
+    :root {
+      --bg-outer: #040812;
+      --bg-base: #070D1A;
+      --bg-card: #0F1A2E;
+      --bg-card-alt: #0B1324;
+      --bg-input: #060C18;
+      --border: #1C2B45;
+      --border-strong: #2E4266;
+
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --text-dim: #64748B;
+
+      --blue: #38BDF8;
+      --cyan: #06B6D4;
+      --cyan-soft: rgba(6, 182, 212, 0.16);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.18);
+      --gold: #F59E0B;
+      --gold-soft: rgba(245, 158, 11, 0.18);
+      --rose: #F43F5E;
+      --rose-soft: rgba(244, 63, 94, 0.18);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.3;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       APP SHELL (100dvh Fixed Mobile Frame)
+       ========================================================================= */
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 44px rgba(0, 0, 0, 0.72);
+    }
+    @media (min-width: 481px) {
+      #app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    #view-container {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Scrollable container for Analytics / Arsenal / Data tabs */
+    .scroll-tab {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scroll-tab::-webkit-scrollbar { width: 4px; }
+    .scroll-tab::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+    /* =========================================================================
+       TAB 1: SCORE SCREEN (STRICT NO-SCROLL 100dvh LAYOUT)
+       ========================================================================= */
+    .score-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 1. Ultra-Slim Top Bar */
+    .top-bar {
+      flex-shrink: 0;
+      padding: calc(4px + var(--sat)) 8px 4px;
+      background: linear-gradient(180deg, #0E192F 0%, #0A1222 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 40px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--gold));
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+      flex-shrink: 0;
+    }
+    .session-trigger {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+      min-width: 0;
+      max-width: 158px;
+    }
+    .session-trigger .trunc {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .g-pill {
+      background: var(--blue);
+      color: #04101B;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .lane-L { color: var(--blue); }
+    .lane-R { color: var(--gold); }
+
+    .fast-toggle {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .fast-toggle.on {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #FCD34D;
+    }
+
+    /* 2. 10-Frame Single-Row Compact Score Sheet */
+    .scoresheet-wrap {
+      flex-shrink: 0;
+      background: #060B16;
+      border-bottom: 1px solid var(--border);
+      padding: 4px 6px;
+    }
+    .scoresheet {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr) 1.34fr;
+      gap: 2px;
+    }
+    .f-cell {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      min-width: 0;
+      transition: border-color 0.12s;
+    }
+    .f-cell.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue);
+      background: #152542;
+    }
+    .f-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1px 2.5px;
+      background: rgba(7, 13, 26, 0.85);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--text-sub);
+      line-height: 1.1;
+    }
+    .f-cell.active .f-head { color: var(--blue); }
+    .f-marks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid rgba(28, 43, 69, 0.9);
+      height: 16px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .f-marks.f10 { grid-template-columns: 1fr 1fr 1fr; }
+    .f-mark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid rgba(28, 43, 69, 0.7);
+    }
+    .f-mark:last-child { border-right: none; }
+    .mk-X { color: var(--emerald); font-weight: 900; }
+    .mk-S { color: var(--blue); font-weight: 900; }
+    .mk-sp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid var(--rose);
+      color: var(--rose);
+      font-size: 8px;
+      line-height: 1;
+    }
+    .f-cum {
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .f-cum.empty { color: var(--text-dim); }
+
+    /* Middle Workspace (Flex-fills remaining height; zero scroll on iPhone sizes) */
+    .score-middle {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    /* 3. Ball & Line Compact Bar */
+    .ball-line-card {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bl-row1 {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ball-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+    .ball-select:focus { border-color: var(--blue); }
+    .badge-chip {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-inherit { background: var(--emerald-soft); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-spare { background: var(--cyan-soft); color: #67E8F9; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .badge-edit { background: var(--gold-soft); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    .speed-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bl-row2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .board-ctrl {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 3px;
+      gap: 2px;
+    }
+    .board-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      padding-left: 3px;
+    }
+    .board-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      min-width: 30px;
+      text-align: center;
+    }
+    .board-btn {
+      width: 24px;
+      height: 22px;
+      border-radius: 5px;
+      background: #1B2A44;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-mini {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+    .score-mini strong { font-size: 14px; font-weight: 900; color: var(--text-main); }
+    .score-mini span { font-size: 9px; color: var(--text-dim); }
+
+    .bl-row3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 4px;
+    }
+    .adj-chip {
+      background: #16243D;
+      border: 1px solid var(--border-strong);
+      color: var(--blue);
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 4px 4px;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .adj-chip.out { color: var(--gold); }
+    .btn-detail {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* 4. Main Input Area: Left Pin Deck + Right Quick Actions */
+    .pin-section {
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .pin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pin-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .shot-pill {
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      color: #04101B;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .split-badge {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose);
+      color: #FDA4AF;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .rem-summary {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .pin-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+    }
+    .pin-triangle {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+    .pin-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .pin-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s, border-color 0.1s, box-shadow 0.1s;
+    }
+    .pin-knocked {
+      background: rgba(28, 43, 69, 0.55);
+      border: 2px solid #2E4266;
+      color: #64748B;
+    }
+    .pin-standing {
+      background: linear-gradient(145deg, #FFFFFF, #E2E8F0);
+      border: 2.5px solid var(--rose);
+      color: #070D1A;
+      box-shadow: 0 0 11px rgba(244, 63, 94, 0.55);
+    }
+    .pin-disabled {
+      background: rgba(15, 23, 42, 0.25);
+      border: 1.5px dashed rgba(46, 66, 102, 0.35);
+      color: #293852;
+      pointer-events: none;
+    }
+
+    .quick-col {
+      width: 112px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+    .q-btn {
+      width: 100%;
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      background: #16243D;
+      color: var(--text-main);
+    }
+    .q-btn-strike {
+      padding: 11px 4px;
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+      font-size: 12px;
+    }
+    .q-btn-spare {
+      padding: 14px 4px;
+      background: var(--cyan-soft);
+      border-color: var(--blue);
+      color: #7DD3FC;
+      font-size: 12.5px;
+    }
+    .q-btn-gutter {
+      background: var(--rose-soft);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: #FDA4AF;
+    }
+    .q-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+    }
+    .q-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .q-mini {
+      padding: 6px 2px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      background: #132038;
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+    }
+
+    /* 5. Pocket & Quality Segment Bar */
+    .seg-card {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .seg-row {
+      display: grid;
+      gap: 3px;
+    }
+    .seg-6 { grid-template-columns: repeat(6, 1fr); }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-btn {
+      padding: 6px 2px;
+      border-radius: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .seg-btn.sel-blue { background: var(--blue); border-color: var(--blue); color: #04101B; font-weight: 900; }
+    .seg-btn.sel-emerald { background: var(--emerald); border-color: var(--emerald); color: #04101B; font-weight: 900; }
+    .seg-btn.sel-gold { background: var(--gold); border-color: var(--gold); color: #04101B; font-weight: 900; }
+    .seg-btn.sel-rose { background: var(--rose); border-color: var(--rose); color: #FFFFFF; font-weight: 900; }
+
+    /* 6. Fixed Action Bar */
+    .action-bar {
+      flex-shrink: 0;
+      padding: 5px 7px;
+      background: var(--bg-card-alt);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .btn-undo {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-commit {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+      color: #04101B;
+      font-size: 12.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    /* 7. Ultra-Slim Bottom Navigation */
+    .bottom-nav {
+      flex-shrink: 0;
+      background: #060B16;
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--sab);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: calc(46px + var(--sab));
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-dim);
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .nav-btn.active { color: var(--blue); }
+    .nav-btn svg { width: 18px; height: 18px; }
+
+    /* Compact adjustments for 375x667 / short viewport screens */
+    @media (max-height: 700px) {
+      .top-bar { min-height: 36px; padding: calc(3px + var(--sat)) 7px 3px; }
+      .scoresheet-wrap { padding: 3px 5px; }
+      .f-marks, .f-cum { height: 14px; font-size: 9px; }
+      .score-middle { padding: 4px 6px; gap: 4px; }
+      .ball-line-card { padding: 4px 6px; gap: 3px; }
+      .pin-section { padding: 4px 6px; gap: 3px; }
+      .pin-btn { width: 29px; height: 29px; font-size: 11px; }
+      .pin-row { gap: 6px; }
+      .pin-triangle { gap: 4px; padding: 4px; }
+      .quick-col { width: 104px; gap: 4px; }
+      .q-btn { padding: 5px 3px; font-size: 10px; }
+      .q-btn-strike { padding: 8px 3px; font-size: 11px; }
+      .q-btn-spare { padding: 10px 3px; }
+      .q-mini { padding: 5px 1px; font-size: 9.5px; }
+      .seg-card { padding: 4px 6px; gap: 3px; }
+      .seg-btn { padding: 5px 1px; font-size: 9px; }
+      .action-bar { padding: 4px 6px; }
+      .btn-undo, .btn-commit { height: 35px; font-size: 11.5px; }
+      .bottom-nav { height: calc(42px + var(--sab)); }
+    }
+
+    /* =========================================================================
+       SHARED CARDS, FORMS, ANALYTICS, ARSENAL, DATA, MODALS
+       ========================================================================= */
+    .tab-header {
+      flex-shrink: 0;
+      padding: calc(8px + var(--sat)) 12px 8px;
+      background: var(--bg-card-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tab-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-sub-brand {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--cyan-soft);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .kpi-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-goal {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 900;
+      margin-top: 3px;
+      color: var(--text-main);
+    }
+    .kpi-sub { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+    .bar-track { height: 5px; background: var(--bg-input); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 99px; }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); }
+    .form-lbl { display: block; font-size: 10px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+      color: #04101B;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-align: center;
+      display: inline-block;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #16243D;
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      display: inline-block;
+    }
+    .btn-danger {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #FDA4AF;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .btn-mini {
+      background: #16243D;
+      border: 1px solid var(--border-strong);
+      color: var(--blue);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 8, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(18px + var(--sab));
+    }
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 8, 18, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .confirm-backdrop.open { display: flex; }
+    .confirm-box {
+      width: 100%;
+      max-width: 320px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    #toast {
+      position: fixed;
+      top: calc(10px + var(--sat));
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      background: #16243D;
+      border: 1px solid var(--blue);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast">保存しました</div>
+
+  <!-- Main Mobile App Shell -->
+  <div id="app-shell">
+    <div id="view-container"></div>
+
+    <!-- 7. Ultra-Slim Bottom Navigation (4 Tabs) -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-score" onclick="switchTab('score')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>記録</span>
+      </button>
+      <button class="nav-btn" id="nav-analytics" onclick="switchTab('analytics')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>分析</span>
+      </button>
+      <button class="nav-btn" id="nav-arsenal" onclick="switchTab('arsenal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="10" cy="9.5" r="1.2" fill="currentColor"/><circle cx="14" cy="9.5" r="1.2" fill="currentColor"/><circle cx="12" cy="13.3" r="1.2" fill="currentColor"/></svg>
+        <span>ボール</span>
+      </button>
+      <button class="nav-btn" id="nav-data" onclick="switchTab('data')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+        <span>データ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Generic Bottom-Sheet Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modal-sheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- Custom Confirm Modal (No window.confirm) -->
+  <div id="confirm-backdrop" class="confirm-backdrop">
+    <div class="confirm-box">
+      <div id="confirm-title" style="font-size:15px;font-weight:900;margin-bottom:6px;">確認</div>
+      <div id="confirm-msg" style="font-size:12px;color:#94A3B8;margin-bottom:14px;line-height:1.5;"></div>
+      <div class="grid-2">
+        <button id="confirm-cancel" class="btn-secondary">キャンセル</button>
+        <button id="confirm-ok" class="btn-danger">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DYNAMIC PWA MANIFEST & APPLE TOUCH ICON (記録用青北)
+    // =========================================================================
+    (function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0F1D3A"/>
+              <stop offset="100%" stop-color="#070D1A"/>
+            </linearGradient>
+            <linearGradient id="ball" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#0284C7"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+          <circle cx="256" cy="220" r="134" fill="url(#ball)"/>
+          <circle cx="218" cy="176" r="18" fill="#070D1A"/>
+          <circle cx="294" cy="176" r="18" fill="#070D1A"/>
+          <circle cx="256" cy="236" r="19" fill="#070D1A"/>
+          <text x="256" y="446" text-anchor="middle" fill="#F8FAFC" font-size="68" font-weight="900" font-family="sans-serif">記録用青北</text>
+        </svg>`;
+        const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = iconDataUri;
+        document.head.appendChild(appleIcon);
+
+        const favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.type = 'image/svg+xml';
+        favicon.href = iconDataUri;
+        document.head.appendChild(favicon);
+
+        const manifest = {
+          name: '記録用青北',
+          short_name: '記録用青北',
+          description: '記録用青北 ボウリングスコア記録・分析PWA',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#070D1A',
+          theme_color: '#070D1A',
+          icons: [{ src: iconDataUri, sizes: '512x512', type: 'image/svg+xml' }]
+        };
+        const mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        document.head.appendChild(mLink);
+      } catch (e) {
+        // Ignore manifest errors in restricted sandbox environments
+      }
+    })();
+
+    // =========================================================================
+    // 2. CONSTANTS & 13 INITIAL BALLS MASTER
+    // =========================================================================
+    const STORE_KEY = 'kirokuyo_aokita_db_v1';
+
+    const INITIAL_BALLS = [
+      { ball_id: 1, name: 'アトラス', brand: 'Columbia300', cover_type: 'Solid', cover_name: 'Formula 1 Solid', core_type: '非対称', core_name: 'Atlas Asymmetric', rg: 2.52, diff: 0.054, box_surface: '#2000 アブラロン', current_surface: '#2000 アブラロン', condition: 'ミディアム〜ヘビー', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 2, name: 'ターボX', brand: 'Ebonite', cover_type: 'Solid', cover_name: 'HK22 – GB 10.7 Solid', core_type: '対称', core_name: 'Turbo (2025+) Symmetric', rg: 2.517, diff: 0.04, box_surface: '#1500 ポリッシュ', current_surface: '#1500 ポリッシュ', condition: 'ライト～ミディアム', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 3, name: 'フィジックスグランジャー', brand: 'Storm', cover_type: 'Solid', cover_name: 'R2S Solid', core_type: '非対称', core_name: 'Atomic A.I. Asymmetric', rg: 2.47, diff: 0.055, box_surface: '#4000 アブラロン', current_surface: '#4000 アブラロン', condition: 'ミディアム', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 4, name: 'ボーナス', brand: 'Radical', cover_type: 'Solid', cover_name: 'Forged Solid', core_type: '対称', core_name: 'Symmetric + DynamiCore', rg: 2.487, diff: 0.03, box_surface: '#2000 アブラロン', current_surface: '#2000 アブラロン', condition: 'ミディアム', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 5, name: 'ブラックウィドーナイトブレイカーハイブリッド', brand: 'Hammer', cover_type: 'Hybrid', cover_name: 'HK22C – Semtex Hybrid', core_type: '非対称', core_name: 'GasMask Asymmetric', rg: 2.5, diff: 0.058, box_surface: '#1500 ポリッシュ', current_surface: '#1500 ポリッシュ', condition: 'ミディアム', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 6, name: 'アキュラインツアープレミアムⅨ', brand: 'ABS', cover_type: 'Pearl', cover_name: 'Nano-Bond 4.0 Pearl(LEVEL.4.0)', core_type: '非対称', core_name: 'Modified Premium Core with 衝撃吸収コアシステムⅣ', rg: 2.46, diff: 0.055, box_surface: '#1000 ポリッシュ', current_surface: '#1000 ポリッシュ', condition: 'ミディアム〜ヘビー', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 7, name: 'フィジックスエラ', brand: 'Storm', cover_type: 'Pearl', cover_name: 'TX-16 Pearl', core_type: '非対称', core_name: 'Atomic A.I. Asymmetric', rg: 2.47, diff: 0.055, box_surface: 'PowerEdge', current_surface: 'PowerEdge', condition: 'ミディアム〜ヘビー', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 8, name: 'バブルガムバイブ', brand: 'Hammer', cover_type: 'Pearl', cover_name: 'HK22 – CT Max Pearl', core_type: '対称', core_name: 'Vibe Symmetric', rg: 2.51, diff: 0.042, box_surface: '#2000 ポリッシュ', current_surface: '#2000 ポリッシュ', condition: 'ライト～ミディアム', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 9, name: 'タイフーン', brand: 'Storm', cover_type: 'Pearl', cover_name: 'Reactor Pearl', core_type: '対称', core_name: 'Atmos A.I. Symmetric', rg: 2.53, diff: 0.042, box_surface: 'PowerEdge', current_surface: 'PowerEdge', condition: 'ライト', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 10, name: 'スピードストライカーパール', brand: 'ABS', cover_type: 'Pearl', cover_name: 'Pa 55 Pearl', core_type: '対称', core_name: 'Turbo Core', rg: 2.55, diff: 0.03, box_surface: 'PowerEdge', current_surface: 'PowerEdge', condition: 'ライト', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 11, name: 'アキュラインツアープレミアムU78パール', brand: 'ABS', cover_type: 'Urethane', cover_name: '78D UG Low Crosslink Uretane With Nano / Fullerene C60', core_type: '非対称', core_name: 'Modified Premium Core with 衝撃吸収コアシステムⅣ', rg: 2.46, diff: 0.055, box_surface: '#1000 アブラロン', current_surface: '#1000 アブラロン', condition: 'ライト～ミディアム', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 12, name: 'NU 2.0', brand: 'Hammer', cover_type: 'NotUrethane', cover_name: 'NU Active', core_type: '対称', core_name: 'LED (w/ reactive coverstock) Symmetric', rg: 2.586, diff: 0.027, box_surface: '#2000 アブラロン', current_surface: '#2000 アブラロン', condition: 'ライト～ミディアム', layout_memo: '', games_since_maint: 0 },
+      { ball_id: 13, name: 'スイープハード', brand: 'HI-SP', cover_type: 'Polyester', cover_name: 'Hard Polyester', core_type: '対称', core_name: '3 Piece Core', rg: 2.69, diff: 0.006, box_surface: '#1000 アブラロン', current_surface: '#1000 アブラロン', condition: 'スペア', layout_memo: '', games_since_maint: 0 }
+    ];
+
+    const POCKET_OPTS = ['薄め', 'ジャスト', '厚め', '裏', 'ノーズ', 'ミス'];
+    const QUALITY_OPTS = [
+      { val: '◎狙い通り', cls: 'sel-emerald' },
+      { val: '△外ミス', cls: 'sel-gold' },
+      { val: '△内ミス', cls: 'sel-gold' },
+      { val: '×失投', cls: 'sel-rose' }
+    ];
+
+    // Pin adjacency graph including sleepers (2-8, 3-9) so USBC split rules are exact
+    const PIN_ADJ = {
+      1: [2, 3],
+      2: [1, 3, 4, 5, 8],
+      3: [1, 2, 5, 6, 9],
+      4: [2, 5, 7, 8],
+      5: [2, 3, 4, 6, 8, 9],
+      6: [3, 5, 9, 10],
+      7: [4, 8],
+      8: [2, 4, 5, 7, 9],
+      9: [3, 5, 6, 8, 10],
+      10: [6, 9]
+    };
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    let db = {
+      sessions: [],
+      games: [],
+      shots: [],
+      balls: JSON.parse(JSON.stringify(INITIAL_BALLS)),
+      settings: { fastAdvance: true, autoSpareBall: true, spareBallId: 13 }
+    };
+
+    let ui = {
+      tab: 'score',
+      sessionId: null,
+      gameId: null,
+      analyticsFilter: 'ALL',
+      cursor: { frame: 1, shot: 1 },
+      draft: {
+        pins_remaining: [],
+        pocket_hit: 'ジャスト',
+        shot_quality: '◎狙い通り',
+        ball_id: 3,
+        stance_board: 26.0,
+        target_board: 15.0,
+        breakpoint_board: '',
+        speed_kmh: 26.5,
+        badgeType: '',
+        badgeText: ''
+      }
+    };
+
+    function genId(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          db.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+          db.games = Array.isArray(parsed.games) ? parsed.games : [];
+          db.shots = Array.isArray(parsed.shots) ? parsed.shots : [];
+          db.balls = (Array.isArray(parsed.balls) && parsed.balls.length)
+            ? parsed.balls
+            : JSON.parse(JSON.stringify(INITIAL_BALLS));
+          db.settings = { ...db.settings, ...(parsed.settings || {}) };
+        }
+      } catch (e) {
+        // Fallback to clean state if storage is unavailable
+      }
+
+      if (db.sessions.length === 0) {
+        const sid = genId('s');
+        db.sessions.push({
+          session_id: sid,
+          date: todayStr(),
+          center_name: 'ホームセンター',
+          event_type: '練習',
+          pattern_name: 'ハウス 42ft',
+          oil_length_ft: 42,
+          oil_volume_ml: null,
+          oil_ratio: '1:8',
+          style: 'アメリカン'
+        });
+        const gid = genId('g');
+        db.games.push({
+          game_id: gid,
+          session_id: sid,
+          game_no: 1,
+          lane_pair: '15-16',
+          start_lane: 'L',
+          is_after_move: false,
+          total_score: 0,
+          memo: '',
+          completed: false
+        });
+        saveDB();
+      }
+
+      ui.sessionId = db.sessions[db.sessions.length - 1].session_id;
+      const sg = getGamesBySession(ui.sessionId);
+      ui.gameId = sg.length ? sg[sg.length - 1].game_id : createGame(ui.sessionId).game_id;
+      syncCursorToNext();
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('ローカル保存に失敗しました');
+      }
+    }
+
+    function getSession(sid) {
+      return db.sessions.find(s => s.session_id === sid) || db.sessions[db.sessions.length - 1];
+    }
+    function getGamesBySession(sid) {
+      return db.games.filter(g => g.session_id === sid).sort((a, b) => a.game_no - b.game_no);
+    }
+    function getShotsByGame(gid) {
+      return db.shots.filter(s => s.game_id === gid).sort((a, b) => (a.frame_no - b.frame_no) || (a.shot_no - b.shot_no));
+    }
+    function getBall(id) {
+      return db.balls.find(b => b.ball_id === Number(id)) || db.balls[0];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-sheet').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    function showConfirm(title, msg, onOk, okText = '実行') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      const ok = document.getElementById('confirm-ok');
+      const cancel = document.getElementById('confirm-cancel');
+      ok.textContent = okText;
+      const bd = document.getElementById('confirm-backdrop');
+      bd.classList.add('open');
+      cancel.onclick = () => bd.classList.remove('open');
+      ok.onclick = () => { bd.classList.remove('open'); onOk(); };
+    }
+
+    // =========================================================================
+    // 4. BOWLING ENGINE (SPLIT, LANE SIDE, STRICT 10-FRAME SCORING)
+    // =========================================================================
+    function isSplit(pinsRem) {
+      if (!Array.isArray(pinsRem) || pinsRem.length < 2 || pinsRem.includes(1)) return false;
+      const set = new Set(pinsRem);
+      const vis = new Set();
+      let components = 0;
+      for (const p of pinsRem) {
+        if (vis.has(p)) continue;
+        components++;
+        const q = [p];
+        vis.add(p);
+        while (q.length) {
+          const cur = q.shift();
+          for (const nb of (PIN_ADJ[cur] || [])) {
+            if (set.has(nb) && !vis.has(nb)) {
+              vis.add(nb);
+              q.push(nb);
+            }
+          }
+        }
+      }
+      return components >= 2;
+    }
+
+    function getLaneSide(session, game, frameNo) {
+      const start = (game && game.start_lane) || 'L';
+      const isAmerican = !session || session.style !== 'ヨーロピアン';
+      if (!isAmerican) return start;
+      const odd = frameNo % 2 === 1;
+      return start === 'L' ? (odd ? 'L' : 'R') : (odd ? 'R' : 'L');
+    }
+
+    function getAvailPins(gShots, fNo, sNo) {
+      const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      if (sNo === 1) return ALL;
+      const s1 = gShots.find(s => s.frame_no === fNo && s.shot_no === 1);
+      if (!s1) return ALL;
+      if (fNo < 10) return [...s1.pins_remaining];
+      if (sNo === 2) return s1.pins_knocked === 10 ? ALL : [...s1.pins_remaining];
+      const s2 = gShots.find(s => s.frame_no === 10 && s.shot_no === 2);
+      if (!s2) return ALL;
+      if (s1.pins_knocked === 10) {
+        return s2.pins_knocked === 10 ? ALL : [...s2.pins_remaining];
+      }
+      return ALL;
+    }
+
+    function findNextCursor(gShots) {
+      for (let f = 1; f <= 10; f++) {
+        const s1 = gShots.find(s => s.frame_no === f && s.shot_no === 1);
+        if (!s1) return { frame: f, shot: 1 };
+        if (f < 10) {
+          if (s1.pins_knocked < 10) {
+            if (!gShots.find(s => s.frame_no === f && s.shot_no === 2)) return { frame: f, shot: 2 };
+          }
+        } else {
+          const s2 = gShots.find(s => s.frame_no === 10 && s.shot_no === 2);
+          if (!s2) return { frame: 10, shot: 2 };
+          if ((s1.pins_knocked === 10 || s1.pins_knocked + s2.pins_knocked === 10) &&
+              !gShots.find(s => s.frame_no === 10 && s.shot_no === 3)) {
+            return { frame: 10, shot: 3 };
+          }
+        }
+      }
+      return null;
+    }
+
+    function calcScore(gShots) {
+      const frames = Array.from({ length: 10 }, (_, i) => ({
+        frame_no: i + 1,
+        shots: [],
+        marks: ['', '', ''],
+        splits: [false, false, false],
+        cum: null
+      }));
+      gShots.forEach(s => {
+        if (s.frame_no >= 1 && s.frame_no <= 10) frames[s.frame_no - 1].shots.push(s);
+      });
+
+      const rolls = [];
+      const startIdx = [];
+
+      for (let f = 0; f < 10; f++) {
+        const fs = frames[f].shots.sort((a, b) => a.shot_no - b.shot_no);
+        startIdx[f] = rolls.length;
+        if (f < 9) {
+          const [s1, s2] = fs;
+          if (s1) {
+            rolls.push(s1.pins_knocked);
+            if (s1.pins_knocked === 10) {
+              frames[f].marks[1] = 'X';
+            } else {
+              frames[f].marks[0] = s1.pins_knocked === 0 ? '-' : String(s1.pins_knocked);
+              frames[f].splits[0] = !!s1.is_split;
+            }
+          }
+          if (s2) {
+            rolls.push(s2.pins_knocked);
+            frames[f].marks[1] = (s1 && s1.pins_knocked + s2.pins_knocked === 10)
+              ? '/'
+              : (s2.pins_knocked === 0 ? '-' : String(s2.pins_knocked));
+          }
+        } else {
+          const [s1, s2, s3] = fs;
+          if (s1) {
+            rolls.push(s1.pins_knocked);
+            frames[9].marks[0] = s1.pins_knocked === 10 ? 'X' : (s1.pins_knocked === 0 ? '-' : String(s1.pins_knocked));
+            frames[9].splits[0] = !!s1.is_split;
+          }
+          if (s2) {
+            rolls.push(s2.pins_knocked);
+            if (s1 && s1.pins_knocked === 10) {
+              frames[9].marks[1] = s2.pins_knocked === 10 ? 'X' : (s2.pins_knocked === 0 ? '-' : String(s2.pins_knocked));
+              frames[9].splits[1] = !!s2.is_split;
+            } else if (s1 && s1.pins_knocked + s2.pins_knocked === 10) {
+              frames[9].marks[1] = '/';
+            } else {
+              frames[9].marks[1] = s2.pins_knocked === 0 ? '-' : String(s2.pins_knocked);
+            }
+          }
+          if (s3) {
+            rolls.push(s3.pins_knocked);
+            if (s1 && s2 && s1.pins_knocked === 10 && s2.pins_knocked < 10) {
+              frames[9].marks[2] = (s2.pins_knocked + s3.pins_knocked === 10)
+                ? '/'
+                : (s3.pins_knocked === 0 ? '-' : String(s3.pins_knocked));
+            } else {
+              frames[9].marks[2] = s3.pins_knocked === 10 ? 'X' : (s3.pins_knocked === 0 ? '-' : String(s3.pins_knocked));
+              frames[9].splits[2] = !!s3.is_split;
+            }
+          }
+        }
+      }
+
+      let total = 0;
+      let latest = 0;
+      for (let f = 0; f < 10; f++) {
+        const idx = startIdx[f];
+        const fs = frames[f].shots;
+        if (!fs.length) break;
+        if (f < 9) {
+          const r1 = rolls[idx];
+          if (r1 === 10) {
+            if (rolls[idx + 1] !== undefined && rolls[idx + 2] !== undefined) {
+              total += 10 + rolls[idx + 1] + rolls[idx + 2];
+              frames[f].cum = total;
+              latest = total;
+            }
+          } else if (rolls[idx + 1] !== undefined) {
+            const r2 = rolls[idx + 1];
+            if (r1 + r2 === 10) {
+              if (rolls[idx + 2] !== undefined) {
+                total += 10 + rolls[idx + 2];
+                frames[f].cum = total;
+                latest = total;
+              }
+            } else {
+              total += r1 + r2;
+              frames[f].cum = total;
+              latest = total;
+            }
+          }
+        } else {
+          const [s1, s2, s3] = fs;
+          if (s1 && s2) {
+            const need3 = s1.pins_knocked === 10 || (s1.pins_knocked + s2.pins_knocked === 10);
+            if (!need3) {
+              total += s1.pins_knocked + s2.pins_knocked;
+              frames[9].cum = total;
+              latest = total;
+            } else if (s3) {
+              total += s1.pins_knocked + s2.pins_knocked + s3.pins_knocked;
+              frames[9].cum = total;
+              latest = total;
+            }
+          }
+        }
+      }
+
+      // Simulate remaining shots as strikes/spares for Max Possible Score
+      const sim = gShots.map(s => ({ ...s }));
+      let guard = 0;
+      while (guard++ < 25) {
+        const nxt = findNextCursor(sim);
+        if (!nxt) break;
+        const av = getAvailPins(sim, nxt.frame, nxt.shot);
+        sim.push({ frame_no: nxt.frame, shot_no: nxt.shot, pins_knocked: av.length, pins_remaining: [] });
+      }
+      const maxScore = calcMaxOnly(sim);
+
+      return { frames, totalScore: latest, maxScore, isComplete: frames[9].cum !== null };
+    }
+
+    function calcMaxOnly(shots) {
+      const rolls = [];
+      const startIdx = [];
+      for (let f = 1; f <= 10; f++) {
+        const fs = shots.filter(s => s.frame_no === f).sort((a, b) => a.shot_no - b.shot_no);
+        startIdx[f - 1] = rolls.length;
+        fs.forEach(s => rolls.push(s.pins_knocked));
+      }
+      let sum = 0;
+      for (let f = 0; f < 10; f++) {
+        const idx = startIdx[f];
+        if (f < 9) {
+          if (rolls[idx] === 10) sum += 10 + (rolls[idx + 1] || 0) + (rolls[idx + 2] || 0);
+          else if ((rolls[idx] || 0) + (rolls[idx + 1] || 0) === 10) sum += 10 + (rolls[idx + 2] || 0);
+          else sum += (rolls[idx] || 0) + (rolls[idx + 1] || 0);
+        } else {
+          sum += (rolls[idx] || 0) + (rolls[idx + 1] || 0) + (rolls[idx + 2] || 0);
+        }
+      }
+      return sum;
+    }
+
+    // =========================================================================
+    // 5. SMART AUTO-INHERITANCE & CURSOR SYNC
+    // =========================================================================
+    function syncCursorToNext() {
+      const gShots = getShotsByGame(ui.gameId);
+      const nxt = findNextCursor(gShots);
+      ui.cursor = nxt || { frame: 10, shot: gShots.some(s => s.frame_no === 10 && s.shot_no === 3) ? 3 : 2 };
+      prepareDraft();
+    }
+
+    function prepareDraft() {
+      const session = getSession(ui.sessionId);
+      const game = db.games.find(g => g.game_id === ui.gameId);
+      if (!game || !session) return;
+
+      const gShots = getShotsByGame(game.game_id);
+      const { frame, shot } = ui.cursor;
+      const existing = gShots.find(s => s.frame_no === frame && s.shot_no === shot);
+
+      if (existing) {
+        ui.draft = {
+          pins_remaining: [...existing.pins_remaining],
+          pocket_hit: existing.pocket_hit || 'ジャスト',
+          shot_quality: existing.shot_quality || '◎狙い通り',
+          ball_id: existing.ball_id,
+          stance_board: existing.stance_board,
+          target_board: existing.target_board,
+          breakpoint_board: existing.breakpoint_board ?? '',
+          speed_kmh: existing.speed_kmh || 26.5,
+          badgeType: 'edit',
+          badgeText: '編集中'
+        };
+        return;
+      }
+
+      const isAmerican = session.style !== 'ヨーロピアン';
+      const side = getLaneSide(session, game, frame);
+      const avail = getAvailPins(gShots, frame, shot);
+      const fresh = avail.length === 10;
+
+      let ball_id = ui.draft.ball_id || 3;
+      let stance_board = 26.0;
+      let target_board = 15.0;
+      let breakpoint_board = '';
+      let speed_kmh = 26.5;
+      let badgeType = '';
+      let badgeText = '';
+
+      if (fresh) {
+        const prev = [...gShots].reverse().find(s =>
+          s.shot_no === 1 && s.frame_no < frame && (!isAmerican || s.lane_side === side)
+        ) || [...gShots].reverse().find(s => s.shot_no === 1 && s.frame_no < frame);
+
+        if (prev) {
+          ball_id = prev.ball_id;
+          stance_board = prev.stance_board;
+          target_board = prev.target_board;
+          breakpoint_board = prev.breakpoint_board ?? '';
+          speed_kmh = prev.speed_kmh || 26.5;
+          badgeType = 'inherit';
+          badgeText = isAmerican ? (prev.lane_side === side ? `前${side}引継` : '前F引継') : '前F引継';
+        } else {
+          // Inherit from previous game in same session if present
+          const prevG = getGamesBySession(session.session_id).filter(g => g.game_no < game.game_no).pop();
+          if (prevG) {
+            const pgs = getShotsByGame(prevG.game_id);
+            const pLast = [...pgs].reverse().find(s => s.shot_no === 1 && (!isAmerican || s.lane_side === side))
+              || [...pgs].reverse().find(s => s.shot_no === 1);
+            if (pLast) {
+              ball_id = pLast.ball_id;
+              stance_board = pLast.stance_board;
+              target_board = pLast.target_board;
+              breakpoint_board = pLast.breakpoint_board ?? '';
+              speed_kmh = pLast.speed_kmh || 26.5;
+              badgeType = 'inherit';
+              badgeText = isAmerican ? `前${side}引継` : `G${prevG.game_no}引継`;
+            }
+          }
+        }
+      } else {
+        // Spare attempt: copy line from 1st shot, auto-switch to Sweep Hard (#13)
+        const prevInFrame = gShots.find(s => s.frame_no === frame && s.shot_no === shot - 1);
+        if (prevInFrame) {
+          stance_board = prevInFrame.stance_board;
+          target_board = prevInFrame.target_board;
+          breakpoint_board = prevInFrame.breakpoint_board ?? '';
+          speed_kmh = prevInFrame.speed_kmh || 26.5;
+          ball_id = prevInFrame.ball_id;
+        }
+        if (db.settings.autoSpareBall) {
+          ball_id = db.settings.spareBallId || 13;
+          badgeType = 'spare';
+          badgeText = 'スペア球';
+        }
+      }
+
+      ui.draft = {
+        pins_remaining: [],
+        pocket_hit: fresh ? 'ジャスト' : '',
+        shot_quality: '◎狙い通り',
+        ball_id,
+        stance_board,
+        target_board,
+        breakpoint_board,
+        speed_kmh,
+        badgeType,
+        badgeText
+      };
+    }
+
+    // =========================================================================
+    // 6. TAB ROUTER
+    // =========================================================================
+    function switchTab(tab) {
+      ui.tab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const el = document.getElementById(`nav-${tab}`);
+      if (el) el.classList.add('active');
+      render();
+    }
+
+    function render() {
+      const container = document.getElementById('view-container');
+      if (ui.tab === 'score') container.innerHTML = renderScoreTab();
+      else if (ui.tab === 'analytics') container.innerHTML = renderAnalyticsTab();
+      else if (ui.tab === 'arsenal') container.innerHTML = renderArsenalTab();
+      else if (ui.tab === 'data') container.innerHTML = renderDataTab();
+    }
+
+    // =========================================================================
+    // 7. TAB 1: SCORE SCREEN (NO-SCROLL 100dvh LAYOUT)
+    // =========================================================================
+    function renderScoreTab() {
+      const session = getSession(ui.sessionId);
+      ui.sessionId = session.session_id;
+      let game = db.games.find(g => g.game_id === ui.gameId && g.session_id === session.session_id);
+      if (!game) {
+        const sg = getGamesBySession(session.session_id);
+        game = sg.length ? sg[sg.length - 1] : createGame(session.session_id);
+        ui.gameId = game.game_id;
+      }
+
+      const gShots = getShotsByGame(game.game_id);
+      const sc = calcScore(gShots);
+      const { frame, shot } = ui.cursor;
+      const side = getLaneSide(session, game, frame);
+      const avail = getAvailPins(gShots, frame, shot);
+      const fresh = avail.length === 10;
+      const rem = ui.draft.pins_remaining;
+      const knocked = avail.length - rem.length;
+      const draftSplit = fresh && isSplit(rem);
+
+      // Real-time commit button text
+      let commitLabel = '';
+      if (sc.isComplete && !findNextCursor(gShots) && ui.draft.badgeType !== 'edit') {
+        commitLabel = `次ゲームへ (G${game.game_no + 1}) ▶`;
+      } else if (fresh) {
+        if (rem.length === 0) commitLabel = 'X ストライク確定 ▶';
+        else if (knocked === 0) commitLabel = 'G ガター(0本) 確定 ▶';
+        else commitLabel = `${knocked}本 (${rem.join(',')}残) 確定 ▶`;
+      } else {
+        if (rem.length === 0) commitLabel = '/ スペア確定 ▶';
+        else if (knocked === 0) commitLabel = `ミス(0本 / ${rem.join(',')}残) 確定 ▶`;
+        else commitLabel = `${knocked}本 (${rem.join(',')}残) 確定 ▶`;
+      }
+
+      const fmtMk = (m, sp) => {
+        if (!m) return '';
+        if (m === 'X') return '<span class="mk-X">X</span>';
+        if (m === '/') return '<span class="mk-S">/</span>';
+        if (sp) return `<span class="mk-sp">${m}</span>`;
+        return m;
+      };
+
+      const sheetHtml = sc.frames.map(f => {
+        const active = f.frame_no === frame;
+        const fl = getLaneSide(session, game, f.frame_no);
+        return `
+          <button class="f-cell ${active ? 'active' : ''}" onclick="jumpFrame(${f.frame_no})">
+            <div class="f-head"><span>${f.frame_no}</span><span class="lane-${fl}">${fl}</span></div>
+            <div class="f-marks ${f.frame_no === 10 ? 'f10' : ''}">
+              <div class="f-mark">${fmtMk(f.marks[0], f.splits[0])}</div>
+              <div class="f-mark">${fmtMk(f.marks[1], f.splits[1])}</div>
+              ${f.frame_no === 10 ? `<div class="f-mark">${fmtMk(f.marks[2], f.splits[2])}</div>` : ''}
+            </div>
+            <div class="f-cum ${f.cum === null ? 'empty' : ''}">${f.cum !== null ? f.cum : '·'}</div>
+          </button>`;
+      }).join('');
+
+      const pinRows = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]];
+      const pinsHtml = pinRows.map(row => `
+        <div class="pin-row">
+          ${row.map(p => {
+            const isAv = avail.includes(p);
+            const isSt = rem.includes(p);
+            const cls = !isAv ? 'pin-disabled' : (isSt ? 'pin-standing' : 'pin-knocked');
+            return `<button class="pin-btn ${cls}" onclick="togglePin(${p})">${p}</button>`;
+          }).join('')}
+        </div>`).join('');
+
+      const badgeHtml = ui.draft.badgeText
+        ? `<span class="badge-chip badge-${ui.draft.badgeType}">${ui.draft.badgeText}</span>` : '';
+
+      return `
+        <div class="score-shell">
+          <!-- 1. Ultra-Slim Top Bar -->
+          <header class="top-bar">
+            <div class="brand-title">
+              <span class="brand-dot"></span>
+              <span>記録用青北</span>
+            </div>
+            <button class="session-trigger" onclick="openSessionGameModal()">
+              <span class="g-pill">G${game.game_no}</span>
+              <span class="trunc">${escHtml(game.lane_pair || '15-16')}<span class="lane-${side}">${side}</span></span>
+            </button>
+            <button class="fast-toggle ${db.settings.fastAdvance ? 'on' : ''}" onclick="toggleFastAdvance()">
+              ⚡X・/即次へ ${db.settings.fastAdvance ? 'ON' : 'OFF'}
+            </button>
+          </header>
+
+          <!-- 2. 10-Frame Single-Row Score Sheet -->
+          <div class="scoresheet-wrap">
+            <div class="scoresheet">${sheetHtml}</div>
+          </div>
+
+          <!-- Middle Area (No Vertical Scroll) -->
+          <div class="score-middle">
+            <!-- 3. Ball & Line Adjustment Bar -->
+            <section class="ball-line-card">
+              <div class="bl-row1">
+                <select class="ball-select" onchange="setDraft('ball_id', Number(this.value))">
+                  ${db.balls.map(b => `<option value="${b.ball_id}" ${b.ball_id === Number(ui.draft.ball_id) ? 'selected' : ''}>${b.ball_id}: ${escHtml(b.name)}</option>`).join('')}
+                </select>
+                ${badgeHtml}
+                <button class="speed-pill" onclick="openShotDetailModal()" title="球速・BP・メモ編集">${Number(ui.draft.speed_kmh || 26.5).toFixed(1)}k</button>
+              </div>
+              <div class="bl-row2">
+                <div class="board-ctrl">
+                  <span class="board-lbl">立</span>
+                  <button class="board-btn" onclick="adjBoard('stance_board', -0.5)">-</button>
+                  <span class="board-val" style="color:var(--blue);">${Number(ui.draft.stance_board).toFixed(1)}</span>
+                  <button class="board-btn" onclick="adjBoard('stance_board', 0.5)">+</button>
+                </div>
+                <div class="board-ctrl">
+                  <span class="board-lbl">ス</span>
+                  <button class="board-btn" onclick="adjBoard('target_board', -0.5)">-</button>
+                  <span class="board-val" style="color:var(--emerald);">${Number(ui.draft.target_board).toFixed(1)}</span>
+                  <button class="board-btn" onclick="adjBoard('target_board', 0.5)">+</button>
+                </div>
+                <div class="score-mini">
+                  <strong>${sc.totalScore}</strong><span>/${sc.maxScore}</span>
+                </div>
+              </div>
+              <div class="bl-row3">
+                <button class="adj-chip" onclick="quickAdj(2, 1)">2:1 イン</button>
+                <button class="adj-chip" onclick="quickAdj(1, 0.5)">1:0.5 イン</button>
+                <button class="adj-chip out" onclick="quickAdj(-1, -0.5)">1:0.5 アウト</button>
+                <button class="btn-detail" onclick="openShotDetailModal()">詳細▼</button>
+              </div>
+            </section>
+
+            <!-- 4. Main Input Area: Left Pin Deck + Right Quick Actions -->
+            <section class="pin-section">
+              <div class="pin-header">
+                <div class="pin-status">
+                  <button class="shot-pill" onclick="cycleShotInFrame()">F${frame}-${shot}投</button>
+                  <span>${fresh ? '残ピンをタップ' : '残したピンをタップ'}</span>
+                  ${draftSplit ? '<span class="split-badge">SPLIT</span>' : ''}
+                </div>
+                <span class="rem-summary">${rem.length ? `残:${rem.join(',')}` : (fresh ? 'STRIKE' : 'SPARE')}</span>
+              </div>
+              <div class="pin-body">
+                <div class="pin-triangle">${pinsHtml}</div>
+                <div class="quick-col">
+                  ${fresh ? `
+                    <button class="q-btn q-btn-strike" onclick="quickPinAction([], true)">X ストライク</button>
+                    <div class="q-grid-3">
+                      <button class="q-mini" onclick="quickPinAction([10], false)">10残</button>
+                      <button class="q-mini" onclick="quickPinAction([7], false)">7残</button>
+                      <button class="q-mini" onclick="quickPinAction([4], false)">4残</button>
+                    </div>
+                    <div class="q-grid-2">
+                      <button class="q-btn q-btn-gutter" onclick="quickPinAction([1,2,3,4,5,6,7,8,9,10], false)">G ガター/0</button>
+                      <button class="q-btn" style="color:#94A3B8;" onclick="quickPinAction([], false)">全クリア</button>
+                    </div>
+                  ` : `
+                    <button class="q-btn q-btn-spare" onclick="quickPinAction([], true)">/ スペア</button>
+                    <button class="q-btn q-btn-gutter" onclick="quickPinAction(${JSON.stringify(avail)}, false)">ミス(全残)</button>
+                    <button class="q-btn" style="color:#94A3B8;" onclick="quickPinAction([], false)">全クリア</button>
+                  `}
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. Pocket & Quality Segment (Compact 2 Rows) -->
+            <section class="seg-card">
+              ${fresh ? `
+                <div class="seg-row seg-6">
+                  ${POCKET_OPTS.map(opt => `
+                    <button class="seg-btn ${ui.draft.pocket_hit === opt ? 'sel-blue' : ''}" onclick="setDraft('pocket_hit', '${opt}')">${opt}</button>
+                  `).join('')}
+                </div>` : ''}
+              <div class="seg-row seg-4">
+                ${QUALITY_OPTS.map(q => `
+                  <button class="seg-btn ${ui.draft.shot_quality === q.val ? q.cls : ''}" onclick="setDraft('shot_quality', '${q.val}')">${q.val}</button>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- 6. Fixed Action Bar -->
+          <div class="action-bar">
+            <button class="btn-undo" onclick="undoLastShot()">↩ 戻す</button>
+            <button class="btn-commit" onclick="handleCommitAction()">${commitLabel}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Score Tab Event Handlers
+    function togglePin(p) {
+      const idx = ui.draft.pins_remaining.indexOf(p);
+      if (idx >= 0) ui.draft.pins_remaining.splice(idx, 1);
+      else {
+        ui.draft.pins_remaining.push(p);
+        ui.draft.pins_remaining.sort((a, b) => a - b);
+      }
+      render();
+    }
+
+    function quickPinAction(pins, allowFast) {
+      ui.draft.pins_remaining = [...pins].sort((a, b) => a - b);
+      if (allowFast && db.settings.fastAdvance) {
+        const gShots = getShotsByGame(ui.gameId);
+        const fresh = getAvailPins(gShots, ui.cursor.frame, ui.cursor.shot).length === 10;
+        if (fresh) ui.draft.pocket_hit = 'ジャスト';
+        ui.draft.shot_quality = '◎狙い通り';
+        commitShot();
+      } else {
+        render();
+      }
+    }
+
+    function toggleFastAdvance() {
+      db.settings.fastAdvance = !db.settings.fastAdvance;
+      saveDB();
+      render();
+      showToast(db.settings.fastAdvance ? '⚡ X・/即次へ ON' : '⚡ X・/即次へ OFF');
+    }
+
+    function setDraft(k, v) {
+      ui.draft[k] = v;
+      render();
+    }
+
+    function adjBoard(k, delta) {
+      const v = Math.max(0, Math.min(40, Number(ui.draft[k]) + delta));
+      ui.draft[k] = Math.round(v * 2) / 2;
+      render();
+    }
+
+    function quickAdj(ds, dt) {
+      adjBoard('stance_board', ds);
+      adjBoard('target_board', dt);
+    }
+
+    function jumpFrame(fNo) {
+      const gShots = getShotsByGame(ui.gameId);
+      const fShots = gShots.filter(s => s.frame_no === fNo).sort((a, b) => a.shot_no - b.shot_no);
+      if (ui.cursor.frame === fNo && fShots.length > 0) {
+        const maxShot = fNo === 10 ? 3 : 2;
+        const nextS = ui.cursor.shot + 1;
+        if (nextS <= maxShot && (fShots.some(s => s.shot_no === nextS) || (fNo < 10 && fShots[0].pins_knocked < 10))) {
+          ui.cursor = { frame: fNo, shot: nextS };
+        } else {
+          ui.cursor = { frame: fNo, shot: 1 };
+        }
+      } else {
+        ui.cursor = { frame: fNo, shot: 1 };
+      }
+      prepareDraft();
+      render();
+    }
+
+    function cycleShotInFrame() {
+      jumpFrame(ui.cursor.frame);
+    }
+
+    function handleCommitAction() {
+      const gShots = getShotsByGame(ui.gameId);
+      const sc = calcScore(gShots);
+      if (sc.isComplete && !findNextCursor(gShots) && ui.draft.badgeType !== 'edit') {
+        startNextGame();
+        return;
+      }
+      commitShot();
+    }
+
+    function commitShot() {
+      const session = getSession(ui.sessionId);
+      const game = db.games.find(g => g.game_id === ui.gameId);
+      if (!game || !session) return;
+
+      const gShots = getShotsByGame(game.game_id);
+      const { frame, shot } = ui.cursor;
+      const avail = getAvailPins(gShots, frame, shot);
+      const fresh = avail.length === 10;
+      const rem = ui.draft.pins_remaining.filter(p => avail.includes(p)).sort((a, b) => a - b);
+      const knocked = avail.length - rem.length;
+      const side = getLaneSide(session, game, frame);
+
+      const rec = {
+        shot_id: genId('sh'),
+        game_id: game.game_id,
+        frame_no: frame,
+        shot_no: shot,
+        lane_side: side,
+        pins_remaining: rem,
+        pins_knocked: knocked,
+        is_split: fresh ? isSplit(rem) : false,
+        pocket_hit: fresh ? (ui.draft.pocket_hit || 'ジャスト') : '',
+        shot_quality: ui.draft.shot_quality || '◎狙い通り',
+        ball_id: Number(ui.draft.ball_id),
+        stance_board: Number(ui.draft.stance_board),
+        target_board: Number(ui.draft.target_board),
+        breakpoint_board: ui.draft.breakpoint_board === '' ? null : Number(ui.draft.breakpoint_board),
+        speed_kmh: Number(ui.draft.speed_kmh) || 26.5
+      };
+
+      const exIdx = db.shots.findIndex(s => s.game_id === game.game_id && s.frame_no === frame && s.shot_no === shot);
+      if (exIdx >= 0) {
+        rec.shot_id = db.shots[exIdx].shot_id;
+        db.shots[exIdx] = rec;
+        if (frame < 10 && shot === 1 && knocked === 10) {
+          db.shots = db.shots.filter(s => !(s.game_id === game.game_id && s.frame_no === frame && s.shot_no === 2));
+        }
+        if (frame === 10 && shot === 2) {
+          const s1 = db.shots.find(s => s.game_id === game.game_id && s.frame_no === 10 && s.shot_no === 1);
+          if (s1 && s1.pins_knocked < 10 && s1.pins_knocked + knocked < 10) {
+            db.shots = db.shots.filter(s => !(s.game_id === game.game_id && s.frame_no === 10 && s.shot_no === 3));
+          }
+        }
+      } else {
+        db.shots.push(rec);
+      }
+
+      const updated = getShotsByGame(game.game_id);
+      const sc = calcScore(updated);
+      game.total_score = sc.totalScore;
+
+      if (!game.completed && sc.isComplete) {
+        game.completed = true;
+        const usedIds = [...new Set(updated.filter(s => s.shot_no === 1).map(s => s.ball_id))];
+        usedIds.forEach(bid => {
+          const b = db.balls.find(x => x.ball_id === bid);
+          if (b) b.games_since_maint = (b.games_since_maint || 0) + 1;
+        });
+        showToast(`G${game.game_no} 完了！ スコア ${game.total_score}`);
+      } else if (!sc.isComplete) {
+        game.completed = false;
+      }
+
+      saveDB();
+      syncCursorToNext();
+      render();
+    }
+
+    function undoLastShot() {
+      const gShots = getShotsByGame(ui.gameId);
+      if (!gShots.length) {
+        showToast('取り消す投球がありません');
+        return;
+      }
+      const last = gShots[gShots.length - 1];
+      db.shots = db.shots.filter(s => s.shot_id !== last.shot_id);
+      const game = db.games.find(g => g.game_id === ui.gameId);
+      if (game) {
+        const sc = calcScore(getShotsByGame(game.game_id));
+        game.total_score = sc.totalScore;
+        game.completed = sc.isComplete;
+      }
+      saveDB();
+      ui.cursor = { frame: last.frame_no, shot: last.shot_no };
+      prepareDraft();
+      render();
+      showToast(`F${last.frame_no}-${last.shot_no}投を取り消しました`);
+    }
+
+    function createGame(sid) {
+      const sg = getGamesBySession(sid);
+      const prev = sg[sg.length - 1];
+      const g = {
+        game_id: genId('g'),
+        session_id: sid,
+        game_no: sg.length + 1,
+        lane_pair: prev ? prev.lane_pair : '15-16',
+        start_lane: prev ? prev.start_lane : 'L',
+        is_after_move: false,
+        total_score: 0,
+        memo: '',
+        completed: false
+      };
+      db.games.push(g);
+      saveDB();
+      return g;
+    }
+
+    function startNextGame() {
+      const g = createGame(ui.sessionId);
+      ui.gameId = g.game_id;
+      syncCursorToNext();
+      render();
+      showToast(`G${g.game_no} を開始しました`);
+    }
+
+    // Shot Detail & Memo Modal
+    function openShotDetailModal() {
+      const game = db.games.find(g => g.game_id === ui.gameId);
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:900;">投球詳細・G${game.game_no}メモ</div>
+          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl">球速 (km/h)</label>
+              <input type="number" step="0.5" class="form-input" value="${ui.draft.speed_kmh}" onchange="ui.draft.speed_kmh=Number(this.value)">
+            </div>
+            <div>
+              <label class="form-lbl">ブレイクポイント (枚)</label>
+              <input type="number" step="0.5" class="form-input" value="${ui.draft.breakpoint_board}" placeholder="例: 8.5" onchange="ui.draft.breakpoint_board=this.value">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#060C18;padding:10px;border-radius:10px;border:1px solid #1C2B45;">
+            <span style="font-size:12px;font-weight:700;">2投目スイープハード自動切替</span>
+            <button onclick="db.settings.autoSpareBall=!db.settings.autoSpareBall; saveDB(); openShotDetailModal();" class="badge-chip ${db.settings.autoSpareBall ? 'badge-spare' : ''}" style="padding:5px 10px;font-size:11px;">
+              ${db.settings.autoSpareBall ? 'ON' : 'OFF'}
+            </button>
+          </div>
+          <div>
+            <label class="form-lbl">G${game.game_no} レーン変化・アジャストメモ</label>
+            <textarea rows="3" class="form-textarea" placeholder="例: 5Fから手前が削れて厚め。2:1インで安定。" onchange="updateGameMemo(this.value)">${escHtml(game.memo || '')}</textarea>
+          </div>
+          <button class="btn-primary" onclick="closeModal(); render();">反映して閉じる</button>
+        </div>
+      `);
+    }
+
+    function updateGameMemo(val) {
+      const g = db.games.find(x => x.game_id === ui.gameId);
+      if (g) { g.memo = val; saveDB(); }
+    }
+
+    // Session & Game Settings Modal
+    function openSessionGameModal() {
+      const s = getSession(ui.sessionId);
+      const sg = getGamesBySession(s.session_id);
+      const g = db.games.find(x => x.game_id === ui.gameId);
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:900;">セッション・ゲーム設定</div>
+          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <div>
+            <label class="form-lbl">セッション切替</label>
+            <select class="form-select" onchange="selectSession(this.value); openSessionGameModal();">
+              ${db.sessions.map(x => `<option value="${x.session_id}" ${x.session_id === s.session_id ? 'selected' : ''}>${escHtml(x.date)} ${escHtml(x.center_name)} (${escHtml(x.event_type)} / ${escHtml(x.style || 'アメリカン')})</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <label class="form-lbl" style="margin:0;">ゲーム選択</label>
+              <button class="btn-mini" onclick="startNextGame(); openSessionGameModal();">+ 新規ゲーム追加</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${sg.map(x => {
+                const sc = calcScore(getShotsByGame(x.game_id)).totalScore;
+                const act = x.game_id === ui.gameId;
+                return `<button onclick="ui.gameId='${x.game_id}'; syncCursorToNext(); closeModal(); render();" style="padding:6px 10px;border-radius:8px;font-family:var(--font-mono);font-size:12px;font-weight:800;border:1px solid ${act ? 'var(--blue)' : '#2E4266'};background:${act ? 'var(--blue)' : '#060C18'};color:${act ? '#04101B' : '#F8FAFC'};">G${x.game_no}: ${sc}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label class="form-lbl">レーン番号</label>
+              <input class="form-input" value="${escHtml(g.lane_pair || '')}" placeholder="15-16" onchange="updateCurrGame('lane_pair', this.value)">
+            </div>
+            <div>
+              <label class="form-lbl">開始レーン</label>
+              <select class="form-select" onchange="updateCurrGame('start_lane', this.value)">
+                <option value="L" ${(g.start_lane || 'L') === 'L' ? 'selected' : ''}>左 (L)</option>
+                <option value="R" ${g.start_lane === 'R' ? 'selected' : ''}>右 (R)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-lbl">BOX移動直後</label>
+              <button onclick="updateCurrGame('is_after_move', !${!!g.is_after_move}); openSessionGameModal();" class="btn-secondary" style="padding:8px 4px;font-size:11px;border-color:${g.is_after_move ? 'var(--gold)' : '#2E4266'};color:${g.is_after_move ? 'var(--gold)' : '#94A3B8'};">
+                ${g.is_after_move ? '⚡移動直後' : '移動なし'}
+              </button>
+            </div>
+          </div>
+
+          <div style="background:#060C18;border:1px solid #1C2B45;border-radius:9px;padding:8px 10px;font-size:11px;color:#94A3B8;line-height:1.5;">
+            <div>パターン: <strong style="color:#F8FAFC;">${escHtml(s.pattern_name || '-')}</strong> (${s.oil_length_ft || '-'}ft / ${s.oil_volume_ml || '-'}ml / ${escHtml(s.oil_ratio || '-')})</div>
+            <div>投球方式: <strong style="color:var(--blue);">${escHtml(s.style || 'アメリカン')}</strong></div>
+          </div>
+
+          <div class="grid-2">
+            <button class="btn-secondary" onclick="openNewSessionModal('${s.session_id}')">セッション編集</button>
+            <button class="btn-primary" onclick="openNewSessionModal(null)">+ 新規セッション</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function selectSession(sid) {
+      ui.sessionId = sid;
+      const sg = getGamesBySession(sid);
+      ui.gameId = sg.length ? sg[sg.length - 1].game_id : createGame(sid).game_id;
+      syncCursorToNext();
+      render();
+    }
+
+    function updateCurrGame(k, v) {
+      const g = db.games.find(x => x.game_id === ui.gameId);
+      if (g) {
+        g[k] = v;
+        saveDB();
+        prepareDraft();
+        render();
+      }
+    }
+
+    function openNewSessionModal(editId) {
+      const s = editId ? db.sessions.find(x => x.session_id === editId) : null;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:900;">${s ? 'セッション編集' : '新規セッション作成'}</div>
+          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+        </div>
+        <form onsubmit="saveSession(event, '${editId || ''}')" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div><label class="form-lbl">日付</label><input name="date" type="date" required class="form-input" value="${s ? s.date : todayStr()}"></div>
+            <div><label class="form-lbl">種別</label>
+              <select name="event_type" class="form-select">
+                ${['大会予選', '決勝', 'リーグ', '練習'].map(t => `<option value="${t}" ${s && s.event_type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label class="form-lbl">センター名</label><input name="center_name" required class="form-input" value="${s ? escHtml(s.center_name) : ''}" placeholder="例: 浦和国際ボウル"></div>
+            <div><label class="form-lbl">投球方式</label>
+              <select name="style" class="form-select">
+                <option value="アメリカン" ${(!s || s.style !== 'ヨーロピアン') ? 'selected' : ''}>アメリカン</option>
+                <option value="ヨーロピアン" ${(s && s.style === 'ヨーロピアン') ? 'selected' : ''}>ヨーロピアン</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="form-lbl">オイルパターン名</label><input name="pattern_name" class="form-input" value="${s ? escHtml(s.pattern_name || '') : ''}" placeholder="例: 42ft 大会パターン"></div>
+          <div class="grid-3">
+            <div><label class="form-lbl">オイル長(ft)</label><input name="oil_length_ft" type="number" class="form-input" value="${s ? (s.oil_length_ft || '') : '42'}"></div>
+            <div><label class="form-lbl">オイル量(ml)</label><input name="oil_volume_ml" type="number" step="0.1" class="form-input" value="${s ? (s.oil_volume_ml || '') : ''}" placeholder="25.5"></div>
+            <div><label class="form-lbl">レシオ</label><input name="oil_ratio" class="form-input" value="${s ? escHtml(s.oil_ratio || '') : ''}" placeholder="1:8"></div>
+          </div>
+          <button type="submit" class="btn-primary">${s ? '更新する' : '作成して開始'}</button>
+        </form>
+      `);
+    }
+
+    function saveSession(e, editId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        date: fd.get('date'),
+        event_type: fd.get('event_type'),
+        center_name: fd.get('center_name').trim(),
+        style: fd.get('style'),
+        pattern_name: fd.get('pattern_name').trim(),
+        oil_length_ft: fd.get('oil_length_ft') ? Number(fd.get('oil_length_ft')) : null,
+        oil_volume_ml: fd.get('oil_volume_ml') ? Number(fd.get('oil_volume_ml')) : null,
+        oil_ratio: fd.get('oil_ratio').trim()
+      };
+      if (editId) {
+        const s = db.sessions.find(x => x.session_id === editId);
+        if (s) Object.assign(s, data);
+        saveDB();
+        prepareDraft();
+        closeModal();
+        render();
+        showToast('セッションを更新しました');
+      } else {
+        const ns = { session_id: genId('s'), ...data };
+        db.sessions.push(ns);
+        ui.sessionId = ns.session_id;
+        ui.gameId = createGame(ns.session_id).game_id;
+        syncCursorToNext();
+        closeModal();
+        render();
+        showToast('新規セッションを開始しました');
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB 2: ANALYTICS DASHBOARD
+    // =========================================================================
+    function renderAnalyticsTab() {
+      const targetGames = ui.analyticsFilter === 'ALL'
+        ? db.games
+        : db.games.filter(g => g.session_id === ui.analyticsFilter);
+      const gIds = new Set(targetGames.map(g => g.game_id));
+      const shots = db.shots.filter(s => gIds.has(s.game_id));
+
+      const headerHtml = `
+        <div class="tab-header">
+          <div class="tab-title"><span>分析</span><span class="tab-sub-brand">記録用青北</span></div>
+          <select class="form-select" style="width:auto;max-width:190px;padding:4px 8px;font-size:11px;" onchange="ui.analyticsFilter=this.value; render();">
+            <option value="ALL" ${ui.analyticsFilter === 'ALL' ? 'selected' : ''}>全期間 (${db.games.length}G)</option>
+            ${db.sessions.map(s => `<option value="${s.session_id}" ${ui.analyticsFilter === s.session_id ? 'selected' : ''}>${escHtml(s.date)} ${escHtml(s.center_name)}</option>`).join('')}
+          </select>
+        </div>`;
+
+      if (!shots.length) {
+        return `${headerHtml}
+          <div class="scroll-tab">
+            <div class="card" style="text-align:center;padding:24px 16px;">
+              <div style="font-size:14px;font-weight:900;margin-bottom:6px;">投球データがまだありません</div>
+              <div style="font-size:11.5px;color:#94A3B8;margin-bottom:14px;line-height:1.5;">スコアを記録するか、大会予選3ゲーム分のリアルなサンプルデータを投入して分析画面を確認できます。</div>
+              <button class="btn-primary" onclick="loadSampleData(); switchTab('analytics');">サンプルデータ3ゲームを投入</button>
+            </div>
+          </div>`;
+      }
+
+      const activeGames = targetGames.filter(g => getShotsByGame(g.game_id).length > 0);
+      const scores = activeGames.map(g => calcScore(getShotsByGame(g.game_id)).totalScore);
+      const ave = scores.reduce((a, b) => a + b, 0) / (scores.length || 1);
+      const highGame = scores.length ? Math.max(...scores) : 0;
+      const lowGame = scores.length ? Math.min(...scores) : 0;
+
+      const freshShots = [];
+      const spareAtts = [];
+      for (const g of activeGames) {
+        const gs = getShotsByGame(g.game_id);
+        for (const s of gs) {
+          const av = getAvailPins(gs, s.frame_no, s.shot_no);
+          if (av.length === 10) freshShots.push(s);
+          else spareAtts.push({ shot: s, before: av });
+        }
+      }
+
+      const nFresh = freshShots.length || 1;
+      const strikes = freshShots.filter(s => s.pins_knocked === 10).length;
+      const pockets = freshShots.filter(s => ['薄め', 'ジャスト', '厚め'].includes(s.pocket_hit));
+      const pocketStrikes = pockets.filter(s => s.pins_knocked === 10).length;
+      const splits = freshShots.filter(s => s.is_split).length;
+
+      const singleAtts = spareAtts.filter(a => a.before.length === 1);
+      const singleConv = singleAtts.filter(a => a.shot.pins_remaining.length === 0).length;
+      const tenAtts = singleAtts.filter(a => a.before[0] === 10);
+      const tenConv = tenAtts.filter(a => a.shot.pins_remaining.length === 0).length;
+
+      const strikeRate = (strikes / nFresh) * 100;
+      const pocketRate = (pockets.length / nFresh) * 100;
+      const carryRate = pockets.length ? (pocketStrikes / pockets.length) * 100 : 0;
+      const singleRate = singleAtts.length ? (singleConv / singleAtts.length) * 100 : null;
+      const tenRate = tenAtts.length ? (tenConv / tenAtts.length) * 100 : null;
+      const splitRate = (splits / nFresh) * 100;
+
+      // Left vs Right Lane Bias
+      const calcSide = (side) => {
+        const arr = freshShots.filter(s => s.lane_side === side);
+        const n = arr.length || 1;
+        return {
+          n: arr.length,
+          pocket: (arr.filter(s => ['薄め', 'ジャスト', '厚め'].includes(s.pocket_hit)).length / n) * 100,
+          strike: (arr.filter(s => s.pins_knocked === 10).length / n) * 100,
+          high: (arr.filter(s => ['厚め', '裏', 'ノーズ'].includes(s.pocket_hit)).length / n) * 100,
+          light: (arr.filter(s => s.pocket_hit === '薄め').length / n) * 100
+        };
+      };
+      const stL = calcSide('L');
+      const stR = calcSide('R');
+
+      // Pin Leave & Entry Angle Diagnostics
+      const tenLeaves = freshShots.filter(s => s.pins_remaining.length === 1 && s.pins_remaining[0] === 10);
+      const tenGood = tenLeaves.filter(s => s.shot_quality === '◎狙い通り').length;
+      const highLeaves = freshShots.filter(s => s.pins_remaining.some(p => [4, 7, 9].includes(p)) && !s.pins_remaining.includes(1)).length;
+
+      let diagText = 'ポケット率・キャリー率のバランスが良好です。現状のラインと入射角を維持しましょう。';
+      if (tenGood >= 2 && highLeaves >= 2) {
+        diagText = `◎投球での10ピン残り(${tenGood}回)と厚め残り(${highLeaves}回)が混在しています。レーン変化によるキャリーダウン/手前枯れの境目のため、0.5〜1枚イン移動またはパール系へのボールチェンジを検討してください。`;
+      } else if (tenGood >= 2) {
+        diagText = `◎狙い通りでの10ピン残りが${tenGood}回発生しています。手前のエネルギーロスまたは入射角不足のサインです。0.5枚イン移動か、やや走って切れるパール系への切替が有効です。`;
+      } else if (highLeaves >= 3) {
+        diagText = `4/7/9ピンの厚め系残りが${highLeaves}回発生しています。オイル削れに対して2:1イン移動やボールダウンのタイミングを1〜2フレーム早めるとスプリット回避につながります。`;
+      } else if (splits >= 2) {
+        diagText = `スプリットが${splits}回（${splitRate.toFixed(1)}%）発生しています。厚め/裏への食い込みを抑えるため、早めのアジャストを意識してください。`;
+      }
+
+      // Ball Performance
+      const bMap = new Map();
+      freshShots.forEach(s => {
+        if (!bMap.has(s.ball_id)) bMap.set(s.ball_id, { ball: getBall(s.ball_id), n: 0, x: 0, p: 0 });
+        const o = bMap.get(s.ball_id);
+        o.n++;
+        if (s.pins_knocked === 10) o.x++;
+        if (['薄め', 'ジャスト', '厚め'].includes(s.pocket_hit)) o.p++;
+      });
+      const bStats = [...bMap.values()].sort((a, b) => b.n - a.n);
+
+      // Inline SVG Game Score Line Chart with 200 & 210 target lines
+      const pts = activeGames.map((g, idx) => ({
+        lbl: activeGames.length <= 6 ? `G${g.game_no}` : `${idx + 1}`,
+        sc: calcScore(getShotsByGame(g.game_id)).totalScore
+      }));
+      const W = 320, H = 120, px = 30, py = 18;
+      const minY = 120, maxY = 280;
+      const mapY = (v) => H - py - ((Math.min(maxY, Math.max(minY, v)) - minY) / (maxY - minY)) * (H - py * 2);
+      const step = pts.length > 1 ? (W - px * 2) / (pts.length - 1) : 0;
+      const coords = pts.map((p, i) => ({
+        x: pts.length > 1 ? px + i * step : W / 2,
+        y: mapY(p.sc),
+        ...p
+      }));
+      const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+      const y200 = mapY(200);
+      const y210 = mapY(210);
+
+      const kpiCard = (lbl, val, sub, pct, color, goalBadge = '') => `
+        <div class="kpi-box">
+          <div class="kpi-lbl"><span>${lbl}</span>${goalBadge}</div>
+          <div class="kpi-val">${val}</div>
+          <div class="kpi-sub">${sub}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.max(0, pct || 0))}%;background:${color};"></div></div>
+        </div>`;
+
+      const xGoal = `<span class="kpi-goal" style="background:${strikeRate >= 60 ? 'var(--emerald-soft)' : 'var(--gold-soft)'};color:${strikeRate >= 60 ? '#6EE7B7' : '#FCD34D'};">目標60%+</span>`;
+      const tenGoal = `<span class="kpi-goal" style="background:${(tenRate !== null && tenRate >= 95) ? 'var(--emerald-soft)' : 'var(--gold-soft)'};color:${(tenRate !== null && tenRate >= 95) ? '#6EE7B7' : '#FCD34D'};">目標95%+</span>`;
+
+      return `
+        ${headerHtml}
+        <div class="scroll-tab">
+          <!-- KPI Cards (8 Metrics) -->
+          <div class="grid-2">
+            ${kpiCard('アベレージ', ave.toFixed(1), `${activeGames.length}G (最低 ${lowGame})`, (ave / 300) * 100, 'var(--blue)')}
+            ${kpiCard('ハイゲーム', String(highGame), `シリーズ計 ${scores.reduce((a, b) => a + b, 0)}`, (highGame / 300) * 100, 'var(--gold)')}
+            ${kpiCard('ストライク率', `${strikeRate.toFixed(1)}%`, `${strikes}/${freshShots.length}投`, strikeRate, 'var(--emerald)', xGoal)}
+            ${kpiCard('ポケット率', `${pocketRate.toFixed(1)}%`, `${pockets.length}/${freshShots.length}投`, pocketRate, 'var(--blue)')}
+            ${kpiCard('ポケット時キャリー率', `${carryRate.toFixed(1)}%`, `${pocketStrikes}/${pockets.length}ポケ`, carryRate, 'var(--emerald)')}
+            ${kpiCard('シングルピンカバー', singleRate !== null ? `${singleRate.toFixed(1)}%` : '—', `${singleConv}/${singleAtts.length}回`, singleRate, 'var(--cyan)')}
+            ${kpiCard('10ピンカバー率', tenRate !== null ? `${tenRate.toFixed(1)}%` : '—', `${tenConv}/${tenAtts.length}回`, tenRate, 'var(--gold)', tenGoal)}
+            ${kpiCard('スプリット率', `${splitRate.toFixed(1)}%`, `${splits}回発生`, splitRate, 'var(--rose)')}
+          </div>
+
+          <!-- Left vs Right Lane Bias -->
+          <div class="card">
+            <div class="card-title">
+              <span>左右レーン別バイアス比較</span>
+              <span style="font-family:var(--font-mono);font-size:10px;color:#94A3B8;">L:${stL.n}投 / R:${stR.n}投</span>
+            </div>
+            ${[
+              { n: 'ポケット率', l: stL.pocket, r: stR.pocket, c: 'var(--blue)' },
+              { n: 'ストライク率', l: stL.strike, r: stR.strike, c: 'var(--emerald)' },
+              { n: '厚め・裏比率', l: stL.high, r: stR.high, c: 'var(--rose)' },
+              { n: '薄め比率', l: stL.light, r: stR.light, c: 'var(--gold)' }
+            ].map(row => `
+              <div style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);margin-bottom:3px;">
+                  <span style="color:var(--blue);">L ${row.l.toFixed(0)}%</span>
+                  <span style="color:#94A3B8;font-family:var(--font-sans);">${row.n}</span>
+                  <span style="color:var(--gold);">${row.r.toFixed(0)}% R</span>
+                </div>
+                <div class="grid-2" style="gap:4px;">
+                  <div class="bar-track" style="margin:0;display:flex;justify-content:flex-end;"><div class="bar-fill" style="width:${row.l}%;background:${row.c};"></div></div>
+                  <div class="bar-track" style="margin:0;"><div class="bar-fill" style="width:${row.r}%;background:${row.c};"></div></div>
+                </div>
+              </div>`).join('')}
+          </div>
+
+          <!-- Pin Leave & Entry Angle Diagnosis -->
+          <div class="card">
+            <div class="card-title">残りピン傾向＆入射角診断</div>
+            <div class="grid-3" style="text-align:center;margin-bottom:8px;">
+              <div style="background:#060C18;padding:8px 4px;border-radius:9px;">
+                <div style="font-size:10px;color:#94A3B8;">10ピン残</div>
+                <div style="font-family:var(--font-mono);font-size:17px;font-weight:900;color:var(--gold);">${tenLeaves.length}</div>
+                <div style="font-size:9px;color:#64748B;">うち◎投球 ${tenGood}回</div>
+              </div>
+              <div style="background:#060C18;padding:8px 4px;border-radius:9px;">
+                <div style="font-size:10px;color:#94A3B8;">厚め(4/7/9)</div>
+                <div style="font-family:var(--font-mono);font-size:17px;font-weight:900;color:var(--rose);">${highLeaves}</div>
+                <div style="font-size:9px;color:#64748B;">移動遅れ指標</div>
+              </div>
+              <div style="background:#060C18;padding:8px 4px;border-radius:9px;">
+                <div style="font-size:10px;color:#94A3B8;">スプリット</div>
+                <div style="font-family:var(--font-mono);font-size:17px;font-weight:900;color:var(--rose);">${splits}</div>
+                <div style="font-size:9px;color:#64748B;">${splitRate.toFixed(1)}%</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:#E2E8F0;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);border-radius:9px;padding:8px 10px;line-height:1.5;">
+              ${diagText}
+            </div>
+          </div>
+
+          <!-- Inline SVG Game Score Line Chart -->
+          <div class="card">
+            <div class="card-title">
+              <span>ゲーム別スコア推移</span>
+              <span style="font-size:9.5px;font-family:var(--font-mono);">
+                <span style="color:var(--gold);">--200</span> / <span style="color:var(--emerald);">--210目標</span>
+              </span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:122px;overflow:visible;">
+              <line x1="${px}" y1="${y200}" x2="${W - 10}" y2="${y200}" stroke="#F59E0B" stroke-dasharray="4 3" stroke-opacity="0.6"/>
+              <text x="${px - 4}" y="${y200 + 3}" text-anchor="end" fill="#F59E0B" font-size="8.5" font-family="monospace">200</text>
+              <line x1="${px}" y1="${y210}" x2="${W - 10}" y2="${y210}" stroke="#10B981" stroke-dasharray="4 3" stroke-opacity="0.7"/>
+              <text x="${px - 4}" y="${y210 + 3}" text-anchor="end" fill="#10B981" font-size="8.5" font-family="monospace">210</text>
+              ${pts.length > 1 ? `<path d="${pathD}" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+              ${coords.map(c => `
+                <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#070D1A" stroke="#38BDF8" stroke-width="2.5"/>
+                <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" fill="#F8FAFC" font-size="10" font-family="monospace" font-weight="800">${c.sc}</text>
+                <text x="${c.x}" y="${H - 2}" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="monospace">${c.lbl}</text>
+              `).join('')}
+            </svg>
+          </div>
+
+          <!-- Ball Performance List -->
+          <div class="card">
+            <div class="card-title">ボール別パフォーマンス (1投目)</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${bStats.map(b => `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:#060C18;padding:8px 10px;border-radius:9px;gap:8px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.ball.ball_id}: ${escHtml(b.ball.name)}</div>
+                    <div style="font-size:10px;color:#94A3B8;">${escHtml(b.ball.cover_type)} · ${b.n}投</div>
+                  </div>
+                  <div style="display:flex;gap:12px;font-family:var(--font-mono);flex-shrink:0;text-align:right;">
+                    <div><div style="font-size:9px;color:#64748B;">X率</div><div style="font-size:12px;font-weight:900;color:var(--emerald);">${((b.x / b.n) * 100).toFixed(0)}%</div></div>
+                    <div><div style="font-size:9px;color:#64748B;">ポケ率</div><div style="font-size:12px;font-weight:900;color:var(--blue);">${((b.p / b.n) * 100).toFixed(0)}%</div></div>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 9. TAB 3: BALL ARSENAL
+    // =========================================================================
+    function renderArsenalTab() {
+      return `
+        <div class="tab-header">
+          <div class="tab-title"><span>所持ボール (${db.balls.length}球)</span><span class="tab-sub-brand">記録用青北</span></div>
+          <button class="btn-mini" onclick="openBallModal(null)">+ ボール追加</button>
+        </div>
+        <div class="scroll-tab">
+          ${db.balls.map(b => `
+            <div class="card" onclick="openBallModal(${b.ball_id})" style="cursor:pointer;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                <div style="min-width:0;">
+                  <div style="font-size:13px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    <span style="color:var(--blue);font-family:var(--font-mono);margin-right:4px;">#${b.ball_id}</span>${escHtml(b.name)}
+                  </div>
+                  <div style="font-size:10px;color:#94A3B8;margin-top:2px;">${escHtml(b.brand)} · ${escHtml(b.core_type)} · ${escHtml(b.condition)}</div>
+                </div>
+                <span class="badge-chip badge-spare">${escHtml(b.cover_type)}</span>
+              </div>
+              <div style="font-size:10px;color:#94A3B8;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${escHtml(b.cover_name)} / ${escHtml(b.core_name)}
+              </div>
+              <div class="grid-3" style="font-size:10px;">
+                <div style="background:#060C18;padding:6px;border-radius:8px;">
+                  <div style="color:#64748B;">RG / Diff</div>
+                  <div style="font-family:var(--font-mono);font-weight:800;">${b.rg} / ${b.diff}</div>
+                </div>
+                <div style="background:#060C18;padding:6px;border-radius:8px;">
+                  <div style="color:#64748B;">現在表面</div>
+                  <div style="color:var(--blue);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(b.current_surface)}</div>
+                </div>
+                <div style="background:#060C18;padding:6px;border-radius:8px;">
+                  <div style="color:#64748B;">メンテ後G</div>
+                  <div style="font-family:var(--font-mono);font-weight:900;color:${b.games_since_maint >= 30 ? 'var(--gold)' : 'var(--emerald)'};">${b.games_since_maint} G</div>
+                </div>
+              </div>
+              ${b.layout_memo ? `<div style="font-size:10px;color:#94A3B8;font-family:var(--font-mono);margin-top:6px;">Layout: ${escHtml(b.layout_memo)}</div>` : ''}
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function openBallModal(id) {
+      const b = id ? db.balls.find(x => x.ball_id === id) : null;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:900;">${b ? `#${b.ball_id} ${escHtml(b.name)}` : '新規ボール追加'}</div>
+          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+        </div>
+        <form onsubmit="saveBall(event, ${id || 'null'})" style="display:flex;flex-direction:column;gap:10px;">
+          ${!b ? `
+            <div><label class="form-lbl">ボール名</label><input name="name" required class="form-input" placeholder="例: ニューボール"></div>
+            <div class="grid-2">
+              <div><label class="form-lbl">メーカー</label><input name="brand" required class="form-input" placeholder="Storm / Hammer 等"></div>
+              <div><label class="form-lbl">カバー種別</label>
+                <select name="cover_type" class="form-select">
+                  ${['Solid', 'Hybrid', 'Pearl', 'Urethane', 'NotUrethane', 'Polyester'].map(t => `<option value="${t}">${t}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div><label class="form-lbl">カバー名</label><input name="cover_name" class="form-input" placeholder="例: R2S Pearl"></div>
+              <div><label class="form-lbl">コア種別</label>
+                <select name="core_type" class="form-select">
+                  <option value="非対称">非対称</option>
+                  <option value="対称">対称</option>
+                </select>
+              </div>
+            </div>
+            <div><label class="form-lbl">コア名</label><input name="core_name" class="form-input" placeholder="例: Symmetric Core"></div>
+            <div class="grid-3">
+              <div><label class="form-lbl">RG</label><input name="rg" type="number" step="0.001" value="2.50" class="form-input"></div>
+              <div><label class="form-lbl">Diff</label><input name="diff" type="number" step="0.001" value="0.045" class="form-input"></div>
+              <div><label class="form-lbl">適正</label><input name="condition" value="ミディアム" class="form-input"></div>
+            </div>
+          ` : `
+            <div style="background:#060C18;padding:8px 10px;border-radius:9px;font-size:11px;color:#94A3B8;line-height:1.55;">
+              <div>メーカー: <span style="color:#F8FAFC;">${escHtml(b.brand)}</span> (${escHtml(b.condition)})</div>
+              <div>カバー: <span style="color:#F8FAFC;">${escHtml(b.cover_name)}</span></div>
+              <div>コア: <span style="color:#F8FAFC;">${escHtml(b.core_name)} (${escHtml(b.core_type)})</span></div>
+              <div>RG / Diff: <span style="color:#F8FAFC;font-family:var(--font-mono);">${b.rg} / ${b.diff}</span> · 箱出し: <span style="color:#F8FAFC;">${escHtml(b.box_surface)}</span></div>
+            </div>
+          `}
+          <div><label class="form-lbl">現在の表面仕上げ</label><input name="current_surface" class="form-input" value="${b ? escHtml(b.current_surface) : '#2000 アブラロン'}"></div>
+          <div><label class="form-lbl">レイアウト・メモ</label><input name="layout_memo" class="form-input" value="${b ? escHtml(b.layout_memo || '') : ''}" placeholder="例: 4.5 x 4 x 2 / 2LS #3"></div>
+          ${b ? `
+            <div style="display:flex;justify-content:space-between;align-items:center;background:#060C18;padding:10px;border-radius:10px;border:1px solid #1C2B45;">
+              <div>
+                <div style="font-size:10px;color:#94A3B8;">メンテ後使用ゲーム数</div>
+                <div style="font-family:var(--font-mono);font-size:16px;font-weight:900;color:var(--emerald);">${b.games_since_maint} G</div>
+              </div>
+              <button type="button" onclick="resetMaint(${b.ball_id})" class="btn-mini" style="color:var(--gold);padding:6px 10px;">メンテ完了リセット</button>
+            </div>` : ''}
+          <button type="submit" class="btn-primary">保存する</button>
+        </form>
+      `);
+    }
+
+    function saveBall(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (id) {
+        const b = db.balls.find(x => x.ball_id === id);
+        if (b) {
+          b.current_surface = fd.get('current_surface').trim();
+          b.layout_memo = fd.get('layout_memo').trim();
+        }
+      } else {
+        const nid = Math.max(0, ...db.balls.map(x => x.ball_id)) + 1;
+        const surf = fd.get('current_surface').trim() || '#2000 アブラロン';
+        db.balls.push({
+          ball_id: nid,
+          name: fd.get('name').trim(),
+          brand: fd.get('brand').trim(),
+          cover_type: fd.get('cover_type'),
+          cover_name: (fd.get('cover_name') || '').trim() || fd.get('cover_type'),
+          core_type: fd.get('core_type') || '対称',
+          core_name: (fd.get('core_name') || '').trim() || '-',
+          rg: Number(fd.get('rg')) || 2.5,
+          diff: Number(fd.get('diff')) || 0.045,
+          box_surface: surf,
+          current_surface: surf,
+          condition: fd.get('condition').trim() || 'ミディアム',
+          layout_memo: fd.get('layout_memo').trim(),
+          games_since_maint: 0
+        });
+      }
+      saveDB();
+      closeModal();
+      render();
+      showToast('ボール情報を保存しました');
+    }
+
+    function resetMaint(id) {
+      const b = db.balls.find(x => x.ball_id === id);
+      if (b) {
+        b.games_since_maint = 0;
+        saveDB();
+        openBallModal(id);
+        render();
+        showToast('メンテ後ゲーム数を0にリセットしました');
+      }
+    }
+
+    // =========================================================================
+    // 10. TAB 4: DATA / CSV / JSON BACKUP / SAMPLE
+    // =========================================================================
+    function renderDataTab() {
+      return `
+        <div class="tab-header">
+          <div class="tab-title"><span>データ管理</span><span class="tab-sub-brand">記録用青北</span></div>
+        </div>
+        <div class="scroll-tab">
+          <div class="card">
+            <div class="card-title">4テーブル別 CSVエクスポート (BOM付UTF-8)</div>
+            <div class="grid-2">
+              <button class="btn-secondary" onclick="exportCSV('sessions')">sessions.csv (${db.sessions.length})</button>
+              <button class="btn-secondary" onclick="exportCSV('games')">games.csv (${db.games.length})</button>
+              <button class="btn-secondary" style="color:var(--emerald);" onclick="exportCSV('shots')">shots.csv (${db.shots.length})</button>
+              <button class="btn-secondary" onclick="exportCSV('balls')">balls.csv (${db.balls.length})</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">JSON 全データバックアップ / 復元</div>
+            <div class="grid-2">
+              <button class="btn-secondary" style="color:var(--blue);" onclick="exportJSON()">JSONバックアップ保存</button>
+              <label class="btn-secondary" style="cursor:pointer;">
+                JSONファイル復元
+                <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+              </label>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="card-title" style="margin:0;">サンプルデータ・初期化</div>
+            <button class="btn-primary" onclick="loadSampleData()">大会予選3ゲーム分のリアルなサンプルデータを投入</button>
+            <button class="btn-danger" onclick="confirmReset()">全データを初期化</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">iPhoneホーム画面への追加手順 (PWA)</div>
+            <ol style="margin:0;padding-left:18px;font-size:11.5px;color:#94A3B8;line-height:1.65;">
+              <li>iPhoneのSafariで「記録用青北」を開きます。</li>
+              <li>下部メニューの共有アイコン（□に↑）から「ホーム画面に追加」を選択します。</li>
+              <li>ホーム画面のアイコンから起動すると、全画面・完全オフラインで動作します。</li>
+            </ol>
+          </div>
+        </div>`;
+    }
+
+    function dlFile(content, name, mime) {
+      const url = URL.createObjectURL(new Blob([content], { type: mime }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV(tbl) {
+      const rows = db[tbl] || [];
+      if (!rows.length) {
+        showToast(`${tbl} にデータがありません`);
+        return;
+      }
+      const keys = Object.keys(rows[0]);
+      const esc = v => {
+        if (v === null || v === undefined) return '';
+        const s = Array.isArray(v) ? v.join('|') : String(v);
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const csv = '\uFEFF' + [keys.join(','), ...rows.map(r => keys.map(k => esc(r[k])).join(','))].join('\n');
+      dlFile(csv, `${tbl}_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
+      showToast(`${tbl}.csv を出力しました`);
+    }
+
+    function exportJSON() {
+      dlFile(JSON.stringify(db, null, 2), `kirokuyo_aokita_backup_${todayStr()}.json`, 'application/json');
+      showToast('JSONバックアップを保存しました');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed.sessions) || !Array.isArray(parsed.games) || !Array.isArray(parsed.shots) || !Array.isArray(parsed.balls)) {
+            throw new Error('invalid');
+          }
+          db = { ...db, ...parsed };
+          saveDB();
+          ui.sessionId = db.sessions[db.sessions.length - 1]?.session_id || null;
+          const sg = getGamesBySession(ui.sessionId);
+          ui.gameId = sg[sg.length - 1]?.game_id || null;
+          ui.analyticsFilter = 'ALL';
+          syncCursorToNext();
+          render();
+          showToast('JSONからデータを復元しました');
+        } catch {
+          showToast('JSONの形式が正しくありません');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmReset() {
+      showConfirm(
+        '全データ初期化',
+        '記録されたすべてのセッション・ゲーム・投球データを削除し、所持ボール13球を初期状態に戻します。よろしいですか？',
+        () => {
+          try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+          db.sessions = [];
+          db.games = [];
+          db.shots = [];
+          db.balls = JSON.parse(JSON.stringify(INITIAL_BALLS));
+          ui.analyticsFilter = 'ALL';
+          loadDB();
+          render();
+          showToast('全データを初期化しました');
+        },
+        '初期化する'
+      );
+    }
+
+    // =========================================================================
+    // 11. REALISTIC 3-GAME TOURNAMENT SAMPLE DATA (2-HANDED RIGHTY, AVE ~212)
+    // =========================================================================
+    function loadSampleData() {
+      const sid = genId('s_smp');
+      const sampleSession = {
+        session_id: sid,
+        date: todayStr(),
+        center_name: 'さいたまボウル',
+        event_type: '大会予選',
+        pattern_name: '42ft 大会パターン',
+        oil_length_ft: 42,
+        oil_volume_ml: 25.5,
+        oil_ratio: '1:7',
+        style: 'アメリカン'
+      };
+      db.sessions.push(sampleSession);
+
+      const addGame = (gNo, lp, move, memo, framesSpec) => {
+        const gid = genId(`g${gNo}`);
+        const g = {
+          game_id: gid,
+          session_id: sid,
+          game_no: gNo,
+          lane_pair: lp,
+          start_lane: 'L',
+          is_after_move: move,
+          total_score: 0,
+          memo,
+          completed: true
+        };
+        db.games.push(g);
+
+        framesSpec.forEach((fArr, idx) => {
+          const fNo = idx + 1;
+          const side = getLaneSide(sampleSession, g, fNo);
+          fArr.forEach((sh, j) => {
+            const sNo = j + 1;
+            const prevAv = sNo === 1 ? 10 : (sh.fresh ? 10 : sh.prevLen);
+            const kn = prevAv - sh.rem.length;
+            const isFr = sNo === 1 || !!sh.fresh;
+            db.shots.push({
+              shot_id: genId('sh'),
+              game_id: gid,
+              frame_no: fNo,
+              shot_no: sNo,
+              lane_side: side,
+              pins_remaining: sh.rem,
+              pins_knocked: kn,
+              is_split: isFr ? isSplit(sh.rem) : false,
+              pocket_hit: isFr ? sh.p : '',
+              shot_quality: sh.q,
+              ball_id: sh.b,
+              stance_board: sh.st,
+              target_board: sh.tg,
+              breakpoint_board: sh.bp || 9.0,
+              speed_kmh: sh.spd || 27.0
+            });
+          });
+        });
+
+        g.total_score = calcScore(getShotsByGame(gid)).totalScore;
+      };
+
+      // G1: フィジックスグランジャー(#3) 215点
+      addGame(1, '15-16', false, '1G目はフィジックスグランジャー。内寄りラインから安定スタート。', [
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 26, tg: 15 }],
+        [{ rem: [10], p: '薄め', q: '◎狙い通り', b: 3, st: 26, tg: 15 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 26, tg: 15 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 27, tg: 15.5 }],
+        [{ rem: [4], p: '厚め', q: '△内ミス', b: 3, st: 27, tg: 15.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 18, tg: 14 }],
+        [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 28, tg: 16 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 28, tg: 16 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 28, tg: 16 }],
+        [{ rem: [4, 7], p: '厚め', q: '△内ミス', b: 3, st: 29, tg: 16.5 }, { rem: [], prevLen: 2, q: '◎狙い通り', b: 13, st: 18, tg: 14 }],
+        [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 29, tg: 16.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }, { rem: [], fresh: true, p: 'ジャスト', q: '◎狙い通り', b: 3, st: 29, tg: 16.5 }]
+      ]);
+
+      // G2: BOX移動後、5Fからフィジックスエラ(#7)へ変更 217点
+      addGame(2, '17-18', true, 'BOX移動直後に厚め4-6スプリット。5Fからフィジックスエラへ切替でターキー。', [
+        [{ rem: [4, 6], p: '厚め', q: '◎狙い通り', b: 3, st: 29, tg: 16.5 }, { rem: [6], prevLen: 2, q: '◎狙い通り', b: 13, st: 20, tg: 15 }],
+        [{ rem: [7], p: '厚め', q: '△内ミス', b: 3, st: 31, tg: 17.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 17, tg: 13 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 31, tg: 17.5 }],
+        [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 31, tg: 17.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 28, tg: 16 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 28, tg: 16 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 28, tg: 16 }],
+        [{ rem: [10], p: '薄め', q: '△外ミス', b: 7, st: 28, tg: 16 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 29, tg: 16.5 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 29, tg: 16.5 }, { rem: [10], fresh: true, p: 'ジャスト', q: '◎狙い通り', b: 7, st: 29, tg: 16.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }]
+      ]);
+
+      // G3: BOX移動後、バブルガムバイブ(#8)へボールダウン 205点
+      addGame(3, '19-20', true, '3G目はバブルガムバイブへダウン。5Fの10ピンミスが惜しいが205で粘り。', [
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 27, tg: 15.5 }],
+        [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 27, tg: 15.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 27, tg: 15.5 }],
+        [{ rem: [9], p: '厚め', q: '◎狙い通り', b: 8, st: 28, tg: 16 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 25, tg: 16 }],
+        [{ rem: [10], p: '薄め', q: '△外ミス', b: 8, st: 28, tg: 16 }, { rem: [10], prevLen: 1, q: '×失投', b: 13, st: 33, tg: 18 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 29, tg: 16.5 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 29, tg: 16.5 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 29, tg: 16.5 }],
+        [{ rem: [7], p: '厚め', q: '△内ミス', b: 8, st: 30, tg: 17 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 17, tg: 13 }],
+        [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 30, tg: 17 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }, { rem: [10], fresh: true, p: '薄め', q: '△外ミス', b: 8, st: 30, tg: 17 }]
+      ]);
+
+      [3, 7, 8].forEach(id => {
+        const b = db.balls.find(x => x.ball_id === id);
+        if (b) b.games_since_maint = (b.games_since_maint || 0) + 1;
+      });
+
+      ui.sessionId = sid;
+      const sg = getGamesBySession(sid);
+      ui.gameId = sg[sg.length - 1].game_id;
+      ui.analyticsFilter = sid;
+      syncCursorToNext();
+      saveDB();
+      render();
+      showToast('大会予選3ゲーム(Ave 212.3)を投入しました');
+    }
+
+    // Bootstrap
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      render();
+    });
+  </script>
+</body>
+</html>
