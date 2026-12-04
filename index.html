@@ -3,40 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>記録用青北 | ボウリング記録・分析</title>
+  <title>記録用青北 | ボウリングスコア記録・分析</title>
 
   <!-- iOS Safari PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="記録用青北">
-  <meta name="theme-color" content="#070D1A">
+  <meta name="theme-color" content="#0b1220">
 
   <style>
     /* =========================================================================
-       DESIGN TOKENS & RESET (Offline-First, Zero External Dependencies)
+       DESIGN TOKENS & RESET (100% Offline, Pure CSS, Zero External CDNs)
        ========================================================================= */
     :root {
-      --bg-outer: #040812;
-      --bg-base: #070D1A;
-      --bg-card: #0F1A2E;
-      --bg-card-alt: #0B1324;
-      --bg-input: #060C18;
-      --border: #1C2B45;
-      --border-strong: #2E4266;
+      --bg-outer: #050912;
+      --bg-base: #0b1220;
+      --bg-card: #131c2e;
+      --bg-card-alt: #0f172a;
+      --bg-input: #080e1a;
+      --border: #1e2d47;
+      --border-strong: #314569;
 
-      --text-main: #F8FAFC;
-      --text-sub: #94A3B8;
-      --text-dim: #64748B;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-dim: #64748b;
 
-      --blue: #38BDF8;
-      --cyan: #06B6D4;
-      --cyan-soft: rgba(6, 182, 212, 0.16);
-      --emerald: #10B981;
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.18);
-      --gold: #F59E0B;
-      --gold-soft: rgba(245, 158, 11, 0.18);
-      --rose: #F43F5E;
+      --rose: #f43f5e;
       --rose-soft: rgba(244, 63, 94, 0.18);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.18);
 
       --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
@@ -112,13 +113,12 @@
       overflow: hidden;
     }
 
-    /* Scrollable container for Analytics / Arsenal / Data tabs */
     .scroll-tab {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 12px 18px;
+      padding: 10px 12px 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -127,7 +127,7 @@
     .scroll-tab::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
 
     /* =========================================================================
-       TAB 1: SCORE SCREEN (STRICT NO-SCROLL 100dvh LAYOUT)
+       TAB 1: SCORE SCREEN (STRICT NO-SCROLL 100dvh SINGLE-SCREEN LAYOUT)
        ========================================================================= */
     .score-shell {
       flex: 1;
@@ -140,92 +140,128 @@
     /* 1. Ultra-Slim Top Bar */
     .top-bar {
       flex-shrink: 0;
-      padding: calc(4px + var(--sat)) 8px 4px;
-      background: linear-gradient(180deg, #0E192F 0%, #0A1222 100%);
+      padding: calc(4px + var(--sat)) 6px 4px;
+      background: linear-gradient(180deg, #121c30 0%, #0d1526 100%);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      min-height: 40px;
+      gap: 4px;
+      min-height: 38px;
     }
-    .brand-title {
+    .top-group {
       display: flex;
       align-items: center;
       gap: 4px;
-      font-size: 13px;
+      min-width: 0;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
       font-weight: 900;
-      letter-spacing: 0.03em;
       color: var(--text-main);
       white-space: nowrap;
       flex-shrink: 0;
+      letter-spacing: -0.02em;
     }
     .brand-dot {
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--blue), var(--gold));
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
       flex-shrink: 0;
     }
-    .session-trigger {
+    .session-pill {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 4px 7px;
-      font-family: var(--font-mono);
-      font-size: 11px;
+      border-radius: 7px;
+      padding: 3.5px 5px;
+      font-size: 10px;
       font-weight: 800;
       color: var(--text-main);
+      max-width: 104px;
       min-width: 0;
-      max-width: 158px;
     }
-    .session-trigger .trunc {
+    .session-pill .trunc {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .g-pill {
-      background: var(--blue);
-      color: #04101B;
-      font-size: 10px;
+    .g-chip {
+      background: var(--cyan);
+      color: #04101b;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
       font-weight: 900;
       padding: 1px 4px;
       border-radius: 4px;
       flex-shrink: 0;
     }
-    .lane-L { color: var(--blue); }
-    .lane-R { color: var(--gold); }
-
-    .fast-toggle {
+    /* One-Tap +G Button */
+    .btn-add-game {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #041510;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 4px 6px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+    .lane-start-chip {
       display: flex;
       align-items: center;
-      gap: 3px;
-      padding: 4px 7px;
-      border-radius: 8px;
-      font-size: 10px;
-      font-weight: 800;
+      padding: 4px 5px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+    }
+    .lane-start-L {
+      background: var(--cyan-soft);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+    .lane-start-R {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+    .fast-toggle {
+      padding: 4px 5px;
+      border-radius: 7px;
+      font-size: 9px;
+      font-weight: 900;
       border: 1px solid var(--border-strong);
       background: var(--bg-input);
       color: var(--text-sub);
       white-space: nowrap;
       flex-shrink: 0;
+      letter-spacing: -0.03em;
     }
     .fast-toggle.on {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: #FCD34D;
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #fcd34d;
     }
 
-    /* 2. 10-Frame Single-Row Compact Score Sheet */
+    /* 2. Compact 10-Column 1-Row Score Sheet */
     .scoresheet-wrap {
       flex-shrink: 0;
-      background: #060B16;
+      background: #070d18;
       border-bottom: 1px solid var(--border);
-      padding: 4px 6px;
+      padding: 4px 5px;
     }
     .scoresheet {
       display: grid;
@@ -243,27 +279,36 @@
       transition: border-color 0.12s;
     }
     .f-cell.active {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 1px var(--blue);
-      background: #152542;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px var(--cyan);
+      background: #172742;
     }
     .f-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1px 2.5px;
-      background: rgba(7, 13, 26, 0.85);
+      padding: 1px 2px;
+      background: rgba(7, 13, 24, 0.92);
       font-family: var(--font-mono);
       font-size: 8px;
-      font-weight: 800;
+      font-weight: 900;
       color: var(--text-sub);
-      line-height: 1.1;
+      line-height: 1.15;
     }
-    .f-cell.active .f-head { color: var(--blue); }
+    .f-cell.active .f-head { color: var(--text-main); }
+    .f-lane-tag {
+      font-size: 7.5px;
+      font-weight: 900;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+    .f-lane-tag.L { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; }
+    .f-lane-tag.R { background: rgba(245, 158, 11, 0.24); color: #fcd34d; }
+
     .f-marks {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid rgba(28, 43, 69, 0.9);
+      border-bottom: 1px solid rgba(30, 45, 71, 0.95);
       height: 16px;
       font-family: var(--font-mono);
       font-size: 9.5px;
@@ -274,11 +319,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-right: 1px solid rgba(28, 43, 69, 0.7);
+      border-right: 1px solid rgba(30, 45, 71, 0.7);
     }
     .f-mark:last-child { border-right: none; }
     .mk-X { color: var(--emerald); font-weight: 900; }
-    .mk-S { color: var(--blue); font-weight: 900; }
+    .mk-S { color: var(--cyan); font-weight: 900; }
     .mk-sp {
       display: inline-flex;
       align-items: center;
@@ -303,7 +348,7 @@
     }
     .f-cum.empty { color: var(--text-dim); }
 
-    /* Middle Workspace (Flex-fills remaining height; zero scroll on iPhone sizes) */
+    /* Middle Workspace (Fills remaining height; ZERO scroll) */
     .score-middle {
       flex: 1;
       min-height: 0;
@@ -315,16 +360,16 @@
       gap: 5px;
     }
 
-    /* 3. Ball & Line Compact Bar */
+    /* 3. Ball & Line Adjustment Bar (Generous Stance & Target Controls, NO SPEED) */
     .ball-line-card {
       flex-shrink: 0;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 5px 7px;
+      border-radius: 12px;
+      padding: 6px 7px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
     .bl-row1 {
       display: flex;
@@ -336,132 +381,138 @@
       min-width: 0;
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      padding: 4px 7px;
-      font-size: 11.5px;
-      font-weight: 700;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 800;
       color: var(--text-main);
       outline: none;
     }
-    .ball-select:focus { border-color: var(--blue); }
+    .ball-select:focus { border-color: var(--cyan); }
+
     .badge-chip {
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 5px;
-      border-radius: 5px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .badge-inherit { background: var(--emerald-soft); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-spare { background: var(--cyan-soft); color: #67E8F9; border: 1px solid rgba(6, 182, 212, 0.4); }
-    .badge-edit { background: var(--gold-soft); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.4); }
-
-    .speed-pill {
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      padding: 4px 6px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-sub);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .bl-row2 {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-    .board-ctrl {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 2px 3px;
-      gap: 2px;
-    }
-    .board-lbl {
       font-size: 9.5px;
       font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-inherit { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-spare { background: var(--cyan-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); }
+    .badge-edit { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.42); }
+
+    .btn-memo {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
       color: var(--text-sub);
-      padding-left: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 7px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-memo.has-memo {
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    /* Generous 2-Column Stance & Target Stepper Row */
+    .bl-row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .board-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 3px 4px;
+      gap: 4px;
+    }
+    .board-lbl {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--text-sub);
+      padding-left: 4px;
+      flex-shrink: 0;
+    }
+    .board-stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      justify-content: flex-end;
     }
     .board-val {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 900;
-      min-width: 30px;
+      min-width: 40px;
       text-align: center;
     }
     .board-btn {
-      width: 24px;
-      height: 22px;
-      border-radius: 5px;
-      background: #1B2A44;
+      width: 32px;
+      height: 30px;
+      border-radius: 7px;
+      background: #1c2c4a;
+      border: 1px solid var(--border-strong);
       color: var(--text-main);
       font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .score-mini {
-      display: flex;
-      align-items: baseline;
-      gap: 2px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 3px 6px;
-      font-family: var(--font-mono);
-      flex-shrink: 0;
-    }
-    .score-mini strong { font-size: 14px; font-weight: 900; color: var(--text-main); }
-    .score-mini span { font-size: 9px; color: var(--text-dim); }
 
     .bl-row3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .adj-group {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr auto;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
+      flex: 1;
     }
     .adj-chip {
-      background: #16243D;
+      background: #172642;
       border: 1px solid var(--border-strong);
-      color: var(--blue);
+      color: var(--cyan);
       font-size: 9.5px;
       font-weight: 800;
-      padding: 4px 4px;
+      padding: 4px 2px;
       border-radius: 6px;
       text-align: center;
       white-space: nowrap;
     }
-    .adj-chip.out { color: var(--gold); }
-    .btn-detail {
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      color: var(--text-sub);
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 4px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
+    .adj-chip.out { color: var(--amber); }
+    .score-mini {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      font-family: var(--font-mono);
+      padding-left: 4px;
+      flex-shrink: 0;
     }
+    .score-mini strong { font-size: 15px; font-weight: 900; color: var(--text-main); }
+    .score-mini span { font-size: 9.5px; color: var(--text-sub); }
 
-    /* 4. Main Input Area: Left Pin Deck + Right Quick Actions */
+    /* 4. Interactive Pin Deck (~60%) + Right Quick Actions (~40%) */
     .pin-section {
       flex: 1;
       min-height: 0;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 6px 7px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -471,7 +522,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
     .pin-status {
@@ -479,33 +530,46 @@
       align-items: center;
       gap: 5px;
       font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text-sub);
+      font-weight: 800;
+      min-width: 0;
     }
     .shot-pill {
-      background: linear-gradient(90deg, var(--blue), var(--cyan));
-      color: #04101B;
+      background: linear-gradient(90deg, var(--cyan), #0ea5e9);
+      color: #04101b;
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 900;
       padding: 2px 6px;
       border-radius: 5px;
+      flex-shrink: 0;
     }
+    .lane-active-badge {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .lane-active-L { background: var(--cyan-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .lane-active-R { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.42); }
     .split-badge {
       background: var(--rose-soft);
       border: 1px solid var(--rose);
-      color: #FDA4AF;
+      color: #fda4af;
       font-family: var(--font-mono);
       font-size: 9px;
       font-weight: 900;
       padding: 1px 5px;
       border-radius: 4px;
+      flex-shrink: 0;
     }
     .rem-summary {
       font-family: var(--font-mono);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .pin-body {
@@ -516,16 +580,16 @@
       gap: 7px;
     }
     .pin-triangle {
-      flex: 1;
+      flex: 60;
       min-width: 0;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 4px;
+      padding: 5px 4px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
     }
     .pin-row {
       display: flex;
@@ -537,7 +601,7 @@
       height: 34px;
       border-radius: 50%;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -545,26 +609,26 @@
       transition: background 0.1s, border-color 0.1s, box-shadow 0.1s;
     }
     .pin-knocked {
-      background: rgba(28, 43, 69, 0.55);
-      border: 2px solid #2E4266;
-      color: #64748B;
+      background: rgba(30, 45, 71, 0.55);
+      border: 2px solid #314569;
+      color: #64748b;
     }
     .pin-standing {
-      background: linear-gradient(145deg, #FFFFFF, #E2E8F0);
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
       border: 2.5px solid var(--rose);
-      color: #070D1A;
-      box-shadow: 0 0 11px rgba(244, 63, 94, 0.55);
+      color: #0b1220;
+      box-shadow: 0 0 11px rgba(244, 63, 94, 0.58);
     }
     .pin-disabled {
       background: rgba(15, 23, 42, 0.25);
-      border: 1.5px dashed rgba(46, 66, 102, 0.35);
+      border: 1.5px dashed rgba(49, 69, 105, 0.35);
       color: #293852;
       pointer-events: none;
     }
 
     .quick-col {
-      width: 112px;
-      flex-shrink: 0;
+      flex: 40;
+      min-width: 114px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -572,38 +636,55 @@
     }
     .q-btn {
       width: 100%;
-      padding: 7px 4px;
+      padding: 7.5px 4px;
       border-radius: 9px;
       font-size: 11px;
       font-weight: 800;
       text-align: center;
       border: 1px solid var(--border-strong);
-      background: #16243D;
+      background: #172642;
       color: var(--text-main);
+      white-space: nowrap;
     }
     .q-btn-strike {
-      padding: 11px 4px;
+      padding: 10px 4px;
       background: var(--emerald-soft);
       border-color: var(--emerald);
-      color: #6EE7B7;
-      font-size: 12px;
+      color: #6ee7b7;
+      font-size: 12.5px;
+      font-weight: 900;
     }
     .q-btn-spare {
       padding: 14px 4px;
       background: var(--cyan-soft);
-      border-color: var(--blue);
-      color: #7DD3FC;
-      font-size: 12.5px;
+      border-color: var(--cyan);
+      color: #7dd3fc;
+      font-size: 13px;
+      font-weight: 900;
     }
     .q-btn-gutter {
       background: var(--rose-soft);
       border-color: rgba(244, 63, 94, 0.48);
-      color: #FDA4AF;
+      color: #fda4af;
+      font-size: 10px;
     }
-    .q-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 3px;
+    .q-btn-3610 {
+      padding: 7.5px 4px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+    .q-btn-3610.active-preset,
+    .q-mini.active-preset {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #04101b;
     }
     .q-grid-2 {
       display: grid;
@@ -611,17 +692,18 @@
       gap: 4px;
     }
     .q-mini {
-      padding: 6px 2px;
-      border-radius: 7px;
-      font-size: 10px;
+      padding: 7.5px 2px;
+      border-radius: 8px;
+      font-size: 11px;
       font-weight: 800;
       text-align: center;
-      background: #132038;
+      background: #14213a;
       border: 1px solid var(--border-strong);
-      color: var(--gold);
+      color: var(--amber);
+      white-space: nowrap;
     }
 
-    /* 5. Pocket & Quality Segment Bar */
+    /* 5. Compact Outcome Segment Rows */
     .seg-card {
       flex-shrink: 0;
       background: var(--bg-card);
@@ -635,6 +717,10 @@
     .seg-row {
       display: grid;
       gap: 3px;
+    }
+    .seg-row.dimmed {
+      opacity: 0.45;
+      pointer-events: none;
     }
     .seg-6 { grid-template-columns: repeat(6, 1fr); }
     .seg-4 { grid-template-columns: repeat(4, 1fr); }
@@ -650,10 +736,10 @@
       white-space: nowrap;
       overflow: hidden;
     }
-    .seg-btn.sel-blue { background: var(--blue); border-color: var(--blue); color: #04101B; font-weight: 900; }
-    .seg-btn.sel-emerald { background: var(--emerald); border-color: var(--emerald); color: #04101B; font-weight: 900; }
-    .seg-btn.sel-gold { background: var(--gold); border-color: var(--gold); color: #04101B; font-weight: 900; }
-    .seg-btn.sel-rose { background: var(--rose); border-color: var(--rose); color: #FFFFFF; font-weight: 900; }
+    .seg-btn.sel-cyan { background: var(--cyan); border-color: var(--cyan); color: #04101b; font-weight: 900; }
+    .seg-btn.sel-emerald { background: var(--emerald); border-color: var(--emerald); color: #04101b; font-weight: 900; }
+    .seg-btn.sel-amber { background: var(--amber); border-color: var(--amber); color: #04101b; font-weight: 900; }
+    .seg-btn.sel-rose { background: var(--rose); border-color: var(--rose); color: #ffffff; font-weight: 900; }
 
     /* 6. Fixed Action Bar */
     .action-bar {
@@ -666,8 +752,8 @@
       align-items: center;
     }
     .btn-undo {
-      height: 38px;
-      padding: 0 11px;
+      height: 39px;
+      padding: 0 12px;
       border-radius: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -679,23 +765,24 @@
     }
     .btn-commit {
       flex: 1;
-      height: 38px;
+      height: 39px;
       border-radius: 10px;
-      background: linear-gradient(90deg, var(--blue), var(--emerald));
-      color: #04101B;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      color: #04101b;
       font-size: 12.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
     }
 
-    /* 7. Ultra-Slim Bottom Navigation */
+    /* 7. Bottom Navigation */
     .bottom-nav {
       flex-shrink: 0;
-      background: #060B16;
+      background: #070d18;
       border-top: 1px solid var(--border);
       padding-bottom: var(--sab);
       display: grid;
@@ -712,34 +799,45 @@
       font-size: 9.5px;
       font-weight: 800;
     }
-    .nav-btn.active { color: var(--blue); }
+    .nav-btn.active { color: var(--cyan); }
     .nav-btn svg { width: 18px; height: 18px; }
 
-    /* Compact adjustments for 375x667 / short viewport screens */
+    /* Compact viewport tuning (iPhone SE 375x667) */
     @media (max-height: 700px) {
-      .top-bar { min-height: 36px; padding: calc(3px + var(--sat)) 7px 3px; }
-      .scoresheet-wrap { padding: 3px 5px; }
+      .top-bar { min-height: 34px; padding: calc(2px + var(--sat)) 5px 2px; }
+      .scoresheet-wrap { padding: 3px 4px; }
       .f-marks, .f-cum { height: 14px; font-size: 9px; }
       .score-middle { padding: 4px 6px; gap: 4px; }
-      .ball-line-card { padding: 4px 6px; gap: 3px; }
+      .ball-line-card { padding: 4px 6px; gap: 3.5px; }
+      .board-btn { width: 28px; height: 26px; font-size: 14px; }
+      .board-val { font-size: 13.5px; min-width: 34px; }
       .pin-section { padding: 4px 6px; gap: 3px; }
       .pin-btn { width: 29px; height: 29px; font-size: 11px; }
       .pin-row { gap: 6px; }
       .pin-triangle { gap: 4px; padding: 4px; }
-      .quick-col { width: 104px; gap: 4px; }
-      .q-btn { padding: 5px 3px; font-size: 10px; }
-      .q-btn-strike { padding: 8px 3px; font-size: 11px; }
-      .q-btn-spare { padding: 10px 3px; }
-      .q-mini { padding: 5px 1px; font-size: 9.5px; }
+      .quick-col { min-width: 106px; gap: 3.5px; }
+      .q-btn { padding: 5.5px 3px; font-size: 10px; }
+      .q-btn-strike { padding: 7.5px 3px; font-size: 11px; }
+      .q-btn-spare { padding: 10px 3px; font-size: 11.5px; }
+      .q-btn-3610 { padding: 5.5px 3px; font-size: 10.5px; }
+      .q-mini { padding: 5.5px 2px; font-size: 10px; }
+      .q-btn-gutter { font-size: 9.5px; }
       .seg-card { padding: 4px 6px; gap: 3px; }
-      .seg-btn { padding: 5px 1px; font-size: 9px; }
+      .seg-btn { padding: 4.5px 1px; font-size: 9px; }
       .action-bar { padding: 4px 6px; }
       .btn-undo, .btn-commit { height: 35px; font-size: 11.5px; }
       .bottom-nav { height: calc(42px + var(--sab)); }
     }
 
+    @media (max-width: 380px) {
+      .brand-mark { font-size: 10px; }
+      .session-pill { max-width: 88px; font-size: 9.5px; padding: 3px 4px; }
+      .fast-toggle { font-size: 8.5px; padding: 3.5px 4px; }
+      .lane-start-chip { font-size: 9px; padding: 3.5px 4px; }
+    }
+
     /* =========================================================================
-       SHARED CARDS, FORMS, ANALYTICS, ARSENAL, DATA, MODALS
+       SHARED CARDS, ANALYTICS, ARSENAL, DATA, MODALS
        ========================================================================= */
     .tab-header {
       flex-shrink: 0;
@@ -762,7 +860,7 @@
     .tab-sub-brand {
       font-size: 10px;
       font-weight: 800;
-      color: var(--blue);
+      color: var(--cyan);
       background: var(--cyan-soft);
       padding: 2px 6px;
       border-radius: 5px;
@@ -781,9 +879,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+
+    .filter-pills {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .f-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .f-pill.active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #04101b;
+    }
 
     .kpi-box {
       background: var(--bg-card);
@@ -798,6 +923,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
     }
     .kpi-goal {
       font-family: var(--font-mono);
@@ -805,6 +931,7 @@
       font-weight: 800;
       padding: 1px 4px;
       border-radius: 4px;
+      flex-shrink: 0;
     }
     .kpi-val {
       font-family: var(--font-mono);
@@ -827,15 +954,15 @@
       color: var(--text-main);
       outline: none;
     }
-    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--cyan); }
     .form-lbl { display: block; font-size: 10px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
 
     .btn-primary {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      background: linear-gradient(90deg, var(--blue), var(--emerald));
-      color: #04101B;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      color: #04101b;
       font-size: 12.5px;
       font-weight: 900;
       text-align: center;
@@ -845,7 +972,7 @@
       width: 100%;
       padding: 9px 10px;
       border-radius: 10px;
-      background: #16243D;
+      background: #172642;
       border: 1px solid var(--border-strong);
       color: var(--text-main);
       font-size: 12px;
@@ -859,20 +986,47 @@
       border-radius: 10px;
       background: var(--rose-soft);
       border: 1px solid rgba(244, 63, 94, 0.45);
-      color: #FDA4AF;
+      color: #fda4af;
       font-size: 12px;
       font-weight: 800;
       text-align: center;
     }
     .btn-mini {
-      background: #16243D;
+      background: #172642;
       border: 1px solid var(--border-strong);
-      color: var(--blue);
+      color: var(--cyan);
       font-size: 10.5px;
       font-weight: 800;
       padding: 5px 8px;
       border-radius: 8px;
       white-space: nowrap;
+    }
+    .seg-choice {
+      padding: 8px 6px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .seg-choice.active-L { background: var(--cyan-soft); border-color: var(--cyan); color: #7dd3fc; }
+    .seg-choice.active-R { background: var(--amber-soft); border-color: var(--amber); color: #fcd34d; }
+
+    /* Game Row inside Session Manager Modal */
+    .game-mgr-row {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .game-mgr-row.current {
+      border-color: var(--cyan);
+      background: #0d1a30;
     }
 
     /* Modals & Toast */
@@ -880,7 +1034,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 8, 18, 0.82);
+      background: rgba(5, 9, 18, 0.82);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
@@ -901,7 +1055,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(4, 8, 18, 0.86);
+      background: rgba(5, 9, 18, 0.86);
       display: none;
       align-items: center;
       justify-content: center;
@@ -925,14 +1079,17 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
-      background: #16243D;
-      border: 1px solid var(--blue);
+      background: #172642;
+      border: 1px solid var(--cyan);
       color: var(--text-main);
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
     #toast.show {
@@ -946,11 +1103,11 @@
   <!-- Toast Notification -->
   <div id="toast">保存しました</div>
 
-  <!-- Main Mobile App Shell -->
+  <!-- App Shell -->
   <div id="app-shell">
     <div id="view-container"></div>
 
-    <!-- 7. Ultra-Slim Bottom Navigation (4 Tabs) -->
+    <!-- Bottom Navigation (4 Tabs) -->
     <nav class="bottom-nav">
       <button class="nav-btn active" id="nav-score" onclick="switchTab('score')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
@@ -971,59 +1128,59 @@
     </nav>
   </div>
 
-  <!-- Generic Bottom-Sheet Modal -->
+  <!-- Bottom-Sheet Modal -->
   <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div id="modal-sheet" class="modal-sheet"></div>
   </div>
 
-  <!-- Custom Confirm Modal (No window.confirm) -->
+  <!-- Custom Confirm Modal -->
   <div id="confirm-backdrop" class="confirm-backdrop">
     <div class="confirm-box">
       <div id="confirm-title" style="font-size:15px;font-weight:900;margin-bottom:6px;">確認</div>
-      <div id="confirm-msg" style="font-size:12px;color:#94A3B8;margin-bottom:14px;line-height:1.5;"></div>
+      <div id="confirm-msg" style="font-size:12px;color:#94a3b8;margin-bottom:14px;line-height:1.55;white-space:pre-line;"></div>
       <div class="grid-2">
         <button id="confirm-cancel" class="btn-secondary">キャンセル</button>
-        <button id="confirm-ok" class="btn-danger">実行</button>
+        <button id="confirm-ok" class="btn-primary">実行</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. DYNAMIC PWA MANIFEST & APPLE TOUCH ICON (記録用青北)
+    // 1. DYNAMIC PWA MANIFEST & INLINE SVG APP ICON (記録用青北)
     // =========================================================================
     (function setupPWA() {
       try {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
           <defs>
             <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0F1D3A"/>
-              <stop offset="100%" stop-color="#070D1A"/>
+              <stop offset="0%" stop-color="#13223d"/>
+              <stop offset="100%" stop-color="#0b1220"/>
             </linearGradient>
             <linearGradient id="ball" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#38BDF8"/>
-              <stop offset="100%" stop-color="#0284C7"/>
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0284c7"/>
             </linearGradient>
           </defs>
           <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-          <circle cx="256" cy="220" r="134" fill="url(#ball)"/>
-          <circle cx="218" cy="176" r="18" fill="#070D1A"/>
-          <circle cx="294" cy="176" r="18" fill="#070D1A"/>
-          <circle cx="256" cy="236" r="19" fill="#070D1A"/>
-          <text x="256" y="446" text-anchor="middle" fill="#F8FAFC" font-size="68" font-weight="900" font-family="sans-serif">記録用青北</text>
+          <circle cx="256" cy="210" r="130" fill="url(#ball)"/>
+          <circle cx="218" cy="170" r="17" fill="#0b1220"/>
+          <circle cx="294" cy="170" r="17" fill="#0b1220"/>
+          <circle cx="256" cy="226" r="19" fill="#0b1220"/>
+          <text x="256" y="438" text-anchor="middle" fill="#f8fafc" font-size="68" font-weight="900" font-family="sans-serif">記録用青北</text>
         </svg>`;
-        const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const iconUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
 
         const appleIcon = document.createElement('link');
         appleIcon.rel = 'apple-touch-icon';
-        appleIcon.href = iconDataUri;
+        appleIcon.href = iconUri;
         document.head.appendChild(appleIcon);
 
-        const favicon = document.createElement('link');
-        favicon.rel = 'icon';
-        favicon.type = 'image/svg+xml';
-        favicon.href = iconDataUri;
-        document.head.appendChild(favicon);
+        const fav = document.createElement('link');
+        fav.rel = 'icon';
+        fav.type = 'image/svg+xml';
+        fav.href = iconUri;
+        document.head.appendChild(fav);
 
         const manifest = {
           name: '記録用青北',
@@ -1031,23 +1188,32 @@
           description: '記録用青北 ボウリングスコア記録・分析PWA',
           start_url: '.',
           display: 'standalone',
-          background_color: '#070D1A',
-          theme_color: '#070D1A',
-          icons: [{ src: iconDataUri, sizes: '512x512', type: 'image/svg+xml' }]
+          background_color: '#0b1220',
+          theme_color: '#0b1220',
+          icons: [{ src: iconUri, sizes: '512x512', type: 'image/svg+xml' }]
         };
         const mLink = document.createElement('link');
         mLink.rel = 'manifest';
         mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
         document.head.appendChild(mLink);
-      } catch (e) {
-        // Ignore manifest errors in restricted sandbox environments
-      }
+      } catch (e) {}
     })();
 
     // =========================================================================
-    // 2. CONSTANTS & 13 INITIAL BALLS MASTER
+    // 2. CONSTANTS, 5 EVENT TYPES & EXACT 13-BALL ARSENAL
     // =========================================================================
     const STORE_KEY = 'kirokuyo_aokita_db_v1';
+
+    // Strictly 5 Event Types
+    const EVENT_TYPES = ['大会予選', '大会決勝', '競技会', 'リーグ', '練習'];
+
+    const POCKET_OPTS = ['薄め', 'ジャスト', '厚め', '裏', 'ノーズ', 'ミス'];
+    const QUALITY_OPTS = [
+      { val: '◎狙い通り', cls: 'sel-emerald' },
+      { val: '△外ミス', cls: 'sel-amber' },
+      { val: '△内ミス', cls: 'sel-amber' },
+      { val: '×失投', cls: 'sel-rose' }
+    ];
 
     const INITIAL_BALLS = [
       { ball_id: 1, name: 'アトラス', brand: 'Columbia300', cover_type: 'Solid', cover_name: 'Formula 1 Solid', core_type: '非対称', core_name: 'Atlas Asymmetric', rg: 2.52, diff: 0.054, box_surface: '#2000 アブラロン', current_surface: '#2000 アブラロン', condition: 'ミディアム〜ヘビー', layout_memo: '', games_since_maint: 0 },
@@ -1065,15 +1231,7 @@
       { ball_id: 13, name: 'スイープハード', brand: 'HI-SP', cover_type: 'Polyester', cover_name: 'Hard Polyester', core_type: '対称', core_name: '3 Piece Core', rg: 2.69, diff: 0.006, box_surface: '#1000 アブラロン', current_surface: '#1000 アブラロン', condition: 'スペア', layout_memo: '', games_since_maint: 0 }
     ];
 
-    const POCKET_OPTS = ['薄め', 'ジャスト', '厚め', '裏', 'ノーズ', 'ミス'];
-    const QUALITY_OPTS = [
-      { val: '◎狙い通り', cls: 'sel-emerald' },
-      { val: '△外ミス', cls: 'sel-gold' },
-      { val: '△内ミス', cls: 'sel-gold' },
-      { val: '×失投', cls: 'sel-rose' }
-    ];
-
-    // Pin adjacency graph including sleepers (2-8, 3-9) so USBC split rules are exact
+    // USBC Split Pin Adjacency (includes sleepers 2-8 & 3-9)
     const PIN_ADJ = {
       1: [2, 3],
       2: [1, 3, 4, 5, 8],
@@ -1088,7 +1246,7 @@
     };
 
     // =========================================================================
-    // 3. STATE & LOCALSTORAGE PERSISTENCE
+    // 3. STATE, STORAGE & LEGACY DATA MIGRATION (NO BALL SPEED)
     // =========================================================================
     let db = {
       sessions: [],
@@ -1102,17 +1260,16 @@
       tab: 'score',
       sessionId: null,
       gameId: null,
-      analyticsFilter: 'ALL',
+      analyticsEventFilter: 'ALL',
+      analyticsSessionFilter: 'ALL',
       cursor: { frame: 1, shot: 1 },
       draft: {
         pins_remaining: [],
         pocket_hit: 'ジャスト',
         shot_quality: '◎狙い通り',
         ball_id: 3,
-        stance_board: 26.0,
+        stance_board: 25.0,
         target_board: 15.0,
-        breakpoint_board: '',
-        speed_kmh: 26.5,
         badgeType: '',
         badgeText: ''
       }
@@ -1135,6 +1292,76 @@
         .replace(/"/g, '&quot;');
     }
 
+    function flipLane(side) {
+      return side === 'R' ? 'L' : 'R';
+    }
+
+    function pinsEqual(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (Number(a[i]) !== Number(b[i])) return false;
+      }
+      return true;
+    }
+
+    /**
+     * Normalize legacy data:
+     * - Validate 5 event_type values and lane_mode ('american' | 'single')
+     * - Ensure games have start_lane ('L' | 'R')
+     * - Remove any legacy speed field from shots
+     */
+    function migrateData() {
+      let dirty = false;
+
+      db.sessions.forEach(s => {
+        if (s.event_type === '決勝') {
+          s.event_type = '大会決勝';
+          dirty = true;
+        } else if (!EVENT_TYPES.includes(s.event_type)) {
+          s.event_type = '練習';
+          dirty = true;
+        }
+        if (s.lane_mode !== 'american' && s.lane_mode !== 'single') {
+          const g0 = db.games.find(g => g.session_id === s.session_id);
+          s.lane_mode = (g0 && g0.lane_mode === 'single') ? 'single' : 'american';
+          dirty = true;
+        }
+      });
+
+      const sMap = new Map(db.sessions.map(s => [s.session_id, s]));
+
+      db.games.forEach(g => {
+        const s = sMap.get(g.session_id);
+        if (g.start_lane !== 'L' && g.start_lane !== 'R') {
+          const isAm = !s || s.lane_mode !== 'single';
+          g.start_lane = isAm ? (g.game_no % 2 === 1 ? 'L' : 'R') : 'L';
+          dirty = true;
+        }
+        if (typeof g.is_after_move !== 'boolean') {
+          g.is_after_move = false;
+          dirty = true;
+        }
+      });
+
+      db.shots.forEach(sh => {
+        if ('speed_kmh' in sh) {
+          delete sh.speed_kmh;
+          dirty = true;
+        }
+        if (sh.shot_quality === '◎狙い') {
+          sh.shot_quality = '◎狙い通り';
+          dirty = true;
+        }
+        if (sh.lane_side !== 'L' && sh.lane_side !== 'R') {
+          const g = db.games.find(x => x.game_id === sh.game_id);
+          sh.lane_side = getLaneSide(g, sh.frame_no);
+          dirty = true;
+        }
+      });
+
+      if (dirty) saveDB();
+    }
+
     function loadDB() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
@@ -1148,9 +1375,9 @@
             : JSON.parse(JSON.stringify(INITIAL_BALLS));
           db.settings = { ...db.settings, ...(parsed.settings || {}) };
         }
-      } catch (e) {
-        // Fallback to clean state if storage is unavailable
-      }
+      } catch (e) {}
+
+      migrateData();
 
       if (db.sessions.length === 0) {
         const sid = genId('s');
@@ -1163,7 +1390,7 @@
           oil_length_ft: 42,
           oil_volume_ml: null,
           oil_ratio: '1:8',
-          style: 'アメリカン'
+          lane_mode: 'american'
         });
         const gid = genId('g');
         db.games.push({
@@ -1182,7 +1409,7 @@
 
       ui.sessionId = db.sessions[db.sessions.length - 1].session_id;
       const sg = getGamesBySession(ui.sessionId);
-      ui.gameId = sg.length ? sg[sg.length - 1].game_id : createGame(ui.sessionId).game_id;
+      ui.gameId = sg.length ? sg[sg.length - 1].game_id : createGame(ui.sessionId).game.game_id;
       syncCursorToNext();
     }
 
@@ -1190,12 +1417,15 @@
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify(db));
       } catch (e) {
-        showToast('ローカル保存に失敗しました');
+        showToast('端末への保存に失敗しました');
       }
     }
 
     function getSession(sid) {
       return db.sessions.find(s => s.session_id === sid) || db.sessions[db.sessions.length - 1];
+    }
+    function getSessionLaneMode(session) {
+      return (session && session.lane_mode === 'single') ? 'single' : 'american';
     }
     function getGamesBySession(sid) {
       return db.games.filter(g => g.session_id === sid).sort((a, b) => a.game_no - b.game_no);
@@ -1212,7 +1442,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
     }
 
     function openModal(html) {
@@ -1223,12 +1453,13 @@
       document.getElementById('modal-backdrop').classList.remove('open');
     }
 
-    function showConfirm(title, msg, onOk, okText = '実行') {
+    function showConfirm(title, msg, onOk, okText = '実行', isDanger = false) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-msg').textContent = msg;
       const ok = document.getElementById('confirm-ok');
       const cancel = document.getElementById('confirm-cancel');
       ok.textContent = okText;
+      ok.className = isDanger ? 'btn-danger' : 'btn-primary';
       const bd = document.getElementById('confirm-backdrop');
       bd.classList.add('open');
       cancel.onclick = () => bd.classList.remove('open');
@@ -1236,16 +1467,62 @@
     }
 
     // =========================================================================
-    // 4. BOWLING ENGINE (SPLIT, LANE SIDE, STRICT 10-FRAME SCORING)
+    // 4. BOWLING ENGINE (LANE SIDE, SPLIT, STRICT 10-FRAME SCORING)
     // =========================================================================
+    function getLaneSide(game, frameNo) {
+      if (!game) return 'L';
+      const session = db.sessions.find(s => s.session_id === game.session_id);
+      const mode = getSessionLaneMode(session);
+      const start = game.start_lane === 'R' ? 'R' : 'L';
+      if (mode === 'single') return start;
+      // American: odd frames -> start_lane, even frames (incl. 10F shots 1-3) -> opposite
+      return (frameNo % 2 === 1) ? start : flipLane(start);
+    }
+
+    function recalcGameShotsLaneSide(game) {
+      if (!game) return 0;
+      let count = 0;
+      db.shots.forEach(sh => {
+        if (sh.game_id === game.game_id) {
+          sh.lane_side = getLaneSide(game, sh.frame_no);
+          count++;
+        }
+      });
+      return count;
+    }
+
+    function getNextGameDefaults(sid) {
+      const session = getSession(sid);
+      const mode = getSessionLaneMode(session);
+      const sg = getGamesBySession(sid);
+      const prev = sg[sg.length - 1];
+      if (!prev) {
+        return {
+          mode,
+          start_lane: 'L',
+          lane_pair: '15-16',
+          autoFlipped: false,
+          prevStart: null
+        };
+      }
+      const nextStart = mode === 'american' ? flipLane(prev.start_lane) : prev.start_lane;
+      return {
+        mode,
+        start_lane: nextStart,
+        lane_pair: prev.lane_pair || '15-16',
+        autoFlipped: mode === 'american',
+        prevStart: prev.start_lane
+      };
+    }
+
     function isSplit(pinsRem) {
       if (!Array.isArray(pinsRem) || pinsRem.length < 2 || pinsRem.includes(1)) return false;
       const set = new Set(pinsRem);
       const vis = new Set();
-      let components = 0;
+      let comps = 0;
       for (const p of pinsRem) {
         if (vis.has(p)) continue;
-        components++;
+        comps++;
         const q = [p];
         vis.add(p);
         while (q.length) {
@@ -1258,15 +1535,7 @@
           }
         }
       }
-      return components >= 2;
-    }
-
-    function getLaneSide(session, game, frameNo) {
-      const start = (game && game.start_lane) || 'L';
-      const isAmerican = !session || session.style !== 'ヨーロピアン';
-      if (!isAmerican) return start;
-      const odd = frameNo % 2 === 1;
-      return start === 'L' ? (odd ? 'L' : 'R') : (odd ? 'R' : 'L');
+      return comps >= 2;
     }
 
     function getAvailPins(gShots, fNo, sNo) {
@@ -1416,7 +1685,7 @@
         }
       }
 
-      // Simulate remaining shots as strikes/spares for Max Possible Score
+      // Max possible score simulation
       const sim = gShots.map(s => ({ ...s }));
       let guard = 0;
       while (guard++ < 25) {
@@ -1453,7 +1722,7 @@
     }
 
     // =========================================================================
-    // 5. SMART AUTO-INHERITANCE & CURSOR SYNC
+    // 5. SMART SAME-LANE AUTO-INHERITANCE (WITHIN GAME & ACROSS GAMES)
     // =========================================================================
     function syncCursorToNext() {
       const gShots = getShotsByGame(ui.gameId);
@@ -1463,9 +1732,10 @@
     }
 
     function prepareDraft() {
-      const session = getSession(ui.sessionId);
       const game = db.games.find(g => g.game_id === ui.gameId);
-      if (!game || !session) return;
+      if (!game) return;
+      const session = getSession(game.session_id);
+      const isAmerican = getSessionLaneMode(session) === 'american';
 
       const gShots = getShotsByGame(game.game_id);
       const { frame, shot } = ui.cursor;
@@ -1479,72 +1749,83 @@
           ball_id: existing.ball_id,
           stance_board: existing.stance_board,
           target_board: existing.target_board,
-          breakpoint_board: existing.breakpoint_board ?? '',
-          speed_kmh: existing.speed_kmh || 26.5,
           badgeType: 'edit',
           badgeText: '編集中'
         };
         return;
       }
 
-      const isAmerican = session.style !== 'ヨーロピアン';
-      const side = getLaneSide(session, game, frame);
+      const side = getLaneSide(game, frame);
       const avail = getAvailPins(gShots, frame, shot);
       const fresh = avail.length === 10;
 
       let ball_id = ui.draft.ball_id || 3;
-      let stance_board = 26.0;
+      let stance_board = 25.0;
       let target_board = 15.0;
-      let breakpoint_board = '';
-      let speed_kmh = 26.5;
       let badgeType = '';
       let badgeText = '';
 
       if (fresh) {
-        const prev = [...gShots].reverse().find(s =>
-          s.shot_no === 1 && s.frame_no < frame && (!isAmerican || s.lane_side === side)
-        ) || [...gShots].reverse().find(s => s.shot_no === 1 && s.frame_no < frame);
+        // 1) Previous fresh shot on the same lane side inside this game
+        const sameLaneInGame = [...gShots].reverse().find(s =>
+          (s.shot_no === 1 || (s.frame_no === 10 && s.shot_no < shot && getAvailPins(gShots, 10, s.shot_no).length === 10)) &&
+          (s.frame_no < frame || (s.frame_no === frame && s.shot_no < shot)) &&
+          (!isAmerican || s.lane_side === side)
+        );
 
-        if (prev) {
-          ball_id = prev.ball_id;
-          stance_board = prev.stance_board;
-          target_board = prev.target_board;
-          breakpoint_board = prev.breakpoint_board ?? '';
-          speed_kmh = prev.speed_kmh || 26.5;
+        if (sameLaneInGame) {
+          ball_id = sameLaneInGame.ball_id;
+          stance_board = sameLaneInGame.stance_board;
+          target_board = sameLaneInGame.target_board;
           badgeType = 'inherit';
-          badgeText = isAmerican ? (prev.lane_side === side ? `前${side}引継` : '前F引継') : '前F引継';
+          badgeText = isAmerican ? `前${side}引継` : '前F引継';
         } else {
-          // Inherit from previous game in same session if present
-          const prevG = getGamesBySession(session.session_id).filter(g => g.game_no < game.game_no).pop();
+          // 2) First shot on this lane side in this game -> inherit from previous game in same session
+          const prevG = getGamesBySession(game.session_id).filter(g => g.game_no < game.game_no).pop();
           if (prevG) {
             const pgs = getShotsByGame(prevG.game_id);
-            const pLast = [...pgs].reverse().find(s => s.shot_no === 1 && (!isAmerican || s.lane_side === side))
-              || [...pgs].reverse().find(s => s.shot_no === 1);
-            if (pLast) {
-              ball_id = pLast.ball_id;
-              stance_board = pLast.stance_board;
-              target_board = pLast.target_board;
-              breakpoint_board = pLast.breakpoint_board ?? '';
-              speed_kmh = pLast.speed_kmh || 26.5;
+            const prevSame = [...pgs].reverse().find(s => s.shot_no === 1 && s.lane_side === side);
+            const prevAny = [...pgs].reverse().find(s => s.shot_no === 1);
+            const src = (!game.is_after_move && prevSame) ? prevSame : prevAny;
+            if (src) {
+              ball_id = src.ball_id;
+              stance_board = src.stance_board;
+              target_board = src.target_board;
+              if (game.is_after_move) {
+                badgeType = 'edit';
+                badgeText = '移動後参考';
+              } else if (prevSame) {
+                badgeType = 'inherit';
+                badgeText = `前G同${side}引継`;
+              } else {
+                badgeType = 'inherit';
+                badgeText = `G${prevG.game_no}引継`;
+              }
+            }
+          } else {
+            // 3) Frame 2 in Game 1: use Frame 1 as initial baseline
+            const prevInG = [...gShots].reverse().find(s => s.shot_no === 1 && s.frame_no < frame);
+            if (prevInG) {
+              ball_id = prevInG.ball_id;
+              stance_board = prevInG.stance_board;
+              target_board = prevInG.target_board;
               badgeType = 'inherit';
-              badgeText = isAmerican ? `前${side}引継` : `G${prevG.game_no}引継`;
+              badgeText = `前F(${prevInG.lane_side})参考`;
             }
           }
         }
       } else {
-        // Spare attempt: copy line from 1st shot, auto-switch to Sweep Hard (#13)
+        // Spare attempt: keep 1st shot line, auto-switch to #13 スイープハード
         const prevInFrame = gShots.find(s => s.frame_no === frame && s.shot_no === shot - 1);
         if (prevInFrame) {
           stance_board = prevInFrame.stance_board;
           target_board = prevInFrame.target_board;
-          breakpoint_board = prevInFrame.breakpoint_board ?? '';
-          speed_kmh = prevInFrame.speed_kmh || 26.5;
           ball_id = prevInFrame.ball_id;
         }
         if (db.settings.autoSpareBall) {
           ball_id = db.settings.spareBallId || 13;
           badgeType = 'spare';
-          badgeText = 'スペア球';
+          badgeText = 'スペア球自動';
         }
       }
 
@@ -1555,8 +1836,6 @@
         ball_id,
         stance_board,
         target_board,
-        breakpoint_board,
-        speed_kmh,
         badgeType,
         badgeText
       };
@@ -1582,7 +1861,7 @@
     }
 
     // =========================================================================
-    // 7. TAB 1: SCORE SCREEN (NO-SCROLL 100dvh LAYOUT)
+    // 7. TAB 1: SCORE SCREEN (STRICT NO-SCROLL 100dvh, 10残 / 7残 / 3,6,10残)
     // =========================================================================
     function renderScoreTab() {
       const session = getSession(ui.sessionId);
@@ -1590,31 +1869,36 @@
       let game = db.games.find(g => g.game_id === ui.gameId && g.session_id === session.session_id);
       if (!game) {
         const sg = getGamesBySession(session.session_id);
-        game = sg.length ? sg[sg.length - 1] : createGame(session.session_id);
+        game = sg.length ? sg[sg.length - 1] : createGame(session.session_id).game;
         ui.gameId = game.game_id;
       }
 
+      const isAm = getSessionLaneMode(session) === 'american';
       const gShots = getShotsByGame(game.game_id);
       const sc = calcScore(gShots);
       const { frame, shot } = ui.cursor;
-      const side = getLaneSide(session, game, frame);
+      const side = getLaneSide(game, frame);
+      const sideJp = side === 'L' ? '左レーン(L)' : '右レーン(R)';
       const avail = getAvailPins(gShots, frame, shot);
       const fresh = avail.length === 10;
       const rem = ui.draft.pins_remaining;
       const knocked = avail.length - rem.length;
       const draftSplit = fresh && isSplit(rem);
 
-      // Real-time commit button text
+      const startChipLabel = isAm ? `米:${game.start_lane}発⇄` : `単:${game.start_lane}⇄`;
+      const nextStartPreview = isAm ? flipLane(game.start_lane) : game.start_lane;
+
+      // Dynamic Commit Button Label
       let commitLabel = '';
       if (sc.isComplete && !findNextCursor(gShots) && ui.draft.badgeType !== 'edit') {
-        commitLabel = `次ゲームへ (G${game.game_no + 1}) ▶`;
+        commitLabel = `ゲーム完了 → 次Gへ(${nextStartPreview}発) ▶`;
       } else if (fresh) {
         if (rem.length === 0) commitLabel = 'X ストライク確定 ▶';
         else if (knocked === 0) commitLabel = 'G ガター(0本) 確定 ▶';
         else commitLabel = `${knocked}本 (${rem.join(',')}残) 確定 ▶`;
       } else {
         if (rem.length === 0) commitLabel = '/ スペア確定 ▶';
-        else if (knocked === 0) commitLabel = `ミス(0本 / ${rem.join(',')}残) 確定 ▶`;
+        else if (knocked === 0) commitLabel = `M ミス(${rem.join(',')}残) 確定 ▶`;
         else commitLabel = `${knocked}本 (${rem.join(',')}残) 確定 ▶`;
       }
 
@@ -1626,12 +1910,13 @@
         return m;
       };
 
+      // 10-Column 1-Row Score Sheet
       const sheetHtml = sc.frames.map(f => {
         const active = f.frame_no === frame;
-        const fl = getLaneSide(session, game, f.frame_no);
+        const fl = getLaneSide(game, f.frame_no);
         return `
           <button class="f-cell ${active ? 'active' : ''}" onclick="jumpFrame(${f.frame_no})">
-            <div class="f-head"><span>${f.frame_no}</span><span class="lane-${fl}">${fl}</span></div>
+            <div class="f-head"><span>${f.frame_no}</span><span class="f-lane-tag ${fl}">${fl}</span></div>
             <div class="f-marks ${f.frame_no === 10 ? 'f10' : ''}">
               <div class="f-mark">${fmtMk(f.marks[0], f.splits[0])}</div>
               <div class="f-mark">${fmtMk(f.marks[1], f.splits[1])}</div>
@@ -1641,6 +1926,7 @@
           </button>`;
       }).join('');
 
+      // 10-Pin Inverted Triangle
       const pinRows = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]];
       const pinsHtml = pinRows.map(row => `
         <div class="pin-row">
@@ -1653,72 +1939,91 @@
         </div>`).join('');
 
       const badgeHtml = ui.draft.badgeText
-        ? `<span class="badge-chip badge-${ui.draft.badgeType}">${ui.draft.badgeText}</span>` : '';
+        ? `<span class="badge-chip badge-${ui.draft.badgeType}">${escHtml(ui.draft.badgeText)}</span>`
+        : '';
+
+      const isPreset10 = fresh && pinsEqual(rem, [10]);
+      const isPreset7 = fresh && pinsEqual(rem, [7]);
+      const isPreset3610 = fresh && pinsEqual(rem, [3, 6, 10]);
 
       return `
         <div class="score-shell">
           <!-- 1. Ultra-Slim Top Bar -->
           <header class="top-bar">
-            <div class="brand-title">
-              <span class="brand-dot"></span>
-              <span>記録用青北</span>
+            <div class="top-group">
+              <div class="brand-mark">
+                <span class="brand-dot"></span>
+                <span>記録用青北</span>
+              </div>
+              <button class="session-pill" onclick="openSessionGameModal()" title="セッション・ゲーム管理">
+                <span class="trunc">${escHtml(session.event_type)}</span>
+                <span class="g-chip">G${game.game_no}</span>
+              </button>
+              <button class="btn-add-game" onclick="addGameOneTap()" title="ワンタップで新規ゲーム追加">+G</button>
             </div>
-            <button class="session-trigger" onclick="openSessionGameModal()">
-              <span class="g-pill">G${game.game_no}</span>
-              <span class="trunc">${escHtml(game.lane_pair || '15-16')}<span class="lane-${side}">${side}</span></span>
-            </button>
-            <button class="fast-toggle ${db.settings.fastAdvance ? 'on' : ''}" onclick="toggleFastAdvance()">
-              ⚡X・/即次へ ${db.settings.fastAdvance ? 'ON' : 'OFF'}
-            </button>
+            <div class="top-group">
+              <button class="lane-start-chip lane-start-${game.start_lane}" onclick="toggleStartLaneOneTap()" title="開始レーン切替">
+                ${startChipLabel}
+              </button>
+              <button class="fast-toggle ${db.settings.fastAdvance ? 'on' : ''}" onclick="toggleFastAdvance()" title="ストライク・スペア時に自動確定して次へ進む">
+                ⚡X・/即次へ
+              </button>
+            </div>
           </header>
 
-          <!-- 2. 10-Frame Single-Row Score Sheet -->
+          <!-- 2. Compact 10-Column 1-Row Score Sheet -->
           <div class="scoresheet-wrap">
             <div class="scoresheet">${sheetHtml}</div>
           </div>
 
-          <!-- Middle Area (No Vertical Scroll) -->
+          <!-- Middle Workspace (No Scroll) -->
           <div class="score-middle">
-            <!-- 3. Ball & Line Adjustment Bar -->
+            <!-- 3. Ball & Line Adjustment Bar (NO BALL SPEED) -->
             <section class="ball-line-card">
               <div class="bl-row1">
                 <select class="ball-select" onchange="setDraft('ball_id', Number(this.value))">
-                  ${db.balls.map(b => `<option value="${b.ball_id}" ${b.ball_id === Number(ui.draft.ball_id) ? 'selected' : ''}>${b.ball_id}: ${escHtml(b.name)}</option>`).join('')}
+                  ${db.balls.map(b => `<option value="${b.ball_id}" ${b.ball_id === Number(ui.draft.ball_id) ? 'selected' : ''}>#${b.ball_id} ${escHtml(b.name)}</option>`).join('')}
                 </select>
                 ${badgeHtml}
-                <button class="speed-pill" onclick="openShotDetailModal()" title="球速・BP・メモ編集">${Number(ui.draft.speed_kmh || 26.5).toFixed(1)}k</button>
+                <button class="btn-memo ${game.memo ? 'has-memo' : ''}" onclick="openGameMemoModal()">メモ</button>
               </div>
               <div class="bl-row2">
                 <div class="board-ctrl">
                   <span class="board-lbl">立</span>
-                  <button class="board-btn" onclick="adjBoard('stance_board', -0.5)">-</button>
-                  <span class="board-val" style="color:var(--blue);">${Number(ui.draft.stance_board).toFixed(1)}</span>
-                  <button class="board-btn" onclick="adjBoard('stance_board', 0.5)">+</button>
+                  <div class="board-stepper">
+                    <button class="board-btn" onclick="adjBoard('stance_board', -0.5)">−</button>
+                    <span class="board-val" style="color:var(--cyan);">${Number(ui.draft.stance_board).toFixed(1)}</span>
+                    <button class="board-btn" onclick="adjBoard('stance_board', 0.5)">+</button>
+                  </div>
                 </div>
                 <div class="board-ctrl">
                   <span class="board-lbl">ス</span>
-                  <button class="board-btn" onclick="adjBoard('target_board', -0.5)">-</button>
-                  <span class="board-val" style="color:var(--emerald);">${Number(ui.draft.target_board).toFixed(1)}</span>
-                  <button class="board-btn" onclick="adjBoard('target_board', 0.5)">+</button>
-                </div>
-                <div class="score-mini">
-                  <strong>${sc.totalScore}</strong><span>/${sc.maxScore}</span>
+                  <div class="board-stepper">
+                    <button class="board-btn" onclick="adjBoard('target_board', -0.5)">−</button>
+                    <span class="board-val" style="color:var(--emerald);">${Number(ui.draft.target_board).toFixed(1)}</span>
+                    <button class="board-btn" onclick="adjBoard('target_board', 0.5)">+</button>
+                  </div>
                 </div>
               </div>
               <div class="bl-row3">
-                <button class="adj-chip" onclick="quickAdj(2, 1)">2:1 イン</button>
-                <button class="adj-chip" onclick="quickAdj(1, 0.5)">1:0.5 イン</button>
-                <button class="adj-chip out" onclick="quickAdj(-1, -0.5)">1:0.5 アウト</button>
-                <button class="btn-detail" onclick="openShotDetailModal()">詳細▼</button>
+                <div class="adj-group">
+                  <button class="adj-chip" onclick="quickAdj(2, 1)">2:1 イン</button>
+                  <button class="adj-chip" onclick="quickAdj(1, 0.5)">1:0.5 イン</button>
+                  <button class="adj-chip out" onclick="quickAdj(-1, -0.5)">1:0.5 アウト</button>
+                </div>
+                <div class="score-mini">
+                  <strong>${sc.totalScore}</strong>
+                  <span>/${sc.maxScore}</span>
+                </div>
               </div>
             </section>
 
-            <!-- 4. Main Input Area: Left Pin Deck + Right Quick Actions -->
+            <!-- 4. Interactive Pin Deck + Right Quick Controls (10残 / 7残 / 3,6,10残) -->
             <section class="pin-section">
               <div class="pin-header">
                 <div class="pin-status">
                   <button class="shot-pill" onclick="cycleShotInFrame()">F${frame}-${shot}投</button>
-                  <span>${fresh ? '残ピンをタップ' : '残したピンをタップ'}</span>
+                  <span class="lane-active-badge lane-active-${side}">${sideJp}</span>
                   ${draftSplit ? '<span class="split-badge">SPLIT</span>' : ''}
                 </div>
                 <span class="rem-summary">${rem.length ? `残:${rem.join(',')}` : (fresh ? 'STRIKE' : 'SPARE')}</span>
@@ -1728,32 +2033,31 @@
                 <div class="quick-col">
                   ${fresh ? `
                     <button class="q-btn q-btn-strike" onclick="quickPinAction([], true)">X ストライク</button>
-                    <div class="q-grid-3">
-                      <button class="q-mini" onclick="quickPinAction([10], false)">10残</button>
-                      <button class="q-mini" onclick="quickPinAction([7], false)">7残</button>
-                      <button class="q-mini" onclick="quickPinAction([4], false)">4残</button>
-                    </div>
                     <div class="q-grid-2">
-                      <button class="q-btn q-btn-gutter" onclick="quickPinAction([1,2,3,4,5,6,7,8,9,10], false)">G ガター/0</button>
-                      <button class="q-btn" style="color:#94A3B8;" onclick="quickPinAction([], false)">全クリア</button>
+                      <button class="q-mini ${isPreset10 ? 'active-preset' : ''}" onclick="quickPinAction([10], false)">10残</button>
+                      <button class="q-mini ${isPreset7 ? 'active-preset' : ''}" onclick="quickPinAction([7], false)">7残</button>
+                    </div>
+                    <button class="q-btn-3610 ${isPreset3610 ? 'active-preset' : ''}" onclick="quickPinAction([3, 6, 10], false, '薄め')">3,6,10残</button>
+                    <div class="q-grid-2">
+                      <button class="q-btn q-btn-gutter" onclick="quickPinAction([1,2,3,4,5,6,7,8,9,10], false)">G ガター(0)</button>
+                      <button class="q-btn" style="color:#94a3b8;font-size:10px;" onclick="quickPinAction([], false)">全クリア</button>
                     </div>
                   ` : `
                     <button class="q-btn q-btn-spare" onclick="quickPinAction([], true)">/ スペア</button>
-                    <button class="q-btn q-btn-gutter" onclick="quickPinAction(${JSON.stringify(avail)}, false)">ミス(全残)</button>
-                    <button class="q-btn" style="color:#94A3B8;" onclick="quickPinAction([], false)">全クリア</button>
+                    <button class="q-btn q-btn-gutter" style="padding:10px 4px;font-size:11px;" onclick="quickPinAction(${JSON.stringify(avail)}, false)">M ミス(0)</button>
+                    <button class="q-btn" style="color:#94a3b8;" onclick="quickPinAction([], false)">全クリア</button>
                   `}
                 </div>
               </div>
             </section>
 
-            <!-- 5. Pocket & Quality Segment (Compact 2 Rows) -->
+            <!-- 5. Pocket Hit & Shot Quality Segmented Controls -->
             <section class="seg-card">
-              ${fresh ? `
-                <div class="seg-row seg-6">
-                  ${POCKET_OPTS.map(opt => `
-                    <button class="seg-btn ${ui.draft.pocket_hit === opt ? 'sel-blue' : ''}" onclick="setDraft('pocket_hit', '${opt}')">${opt}</button>
-                  `).join('')}
-                </div>` : ''}
+              <div class="seg-row seg-6 ${fresh ? '' : 'dimmed'}">
+                ${POCKET_OPTS.map(opt => `
+                  <button class="seg-btn ${ui.draft.pocket_hit === opt ? 'sel-cyan' : ''}" onclick="setDraft('pocket_hit', '${opt}')">${opt}</button>
+                `).join('')}
+              </div>
               <div class="seg-row seg-4">
                 ${QUALITY_OPTS.map(q => `
                   <button class="seg-btn ${ui.draft.shot_quality === q.val ? q.cls : ''}" onclick="setDraft('shot_quality', '${q.val}')">${q.val}</button>
@@ -1762,7 +2066,7 @@
             </section>
           </div>
 
-          <!-- 6. Fixed Action Bar -->
+          <!-- 6. Fixed Bottom Action Bar -->
           <div class="action-bar">
             <button class="btn-undo" onclick="undoLastShot()">↩ 戻す</button>
             <button class="btn-commit" onclick="handleCommitAction()">${commitLabel}</button>
@@ -1771,7 +2075,66 @@
       `;
     }
 
-    // Score Tab Event Handlers
+    // =========================================================================
+    // SCORE TAB HANDLERS
+    // =========================================================================
+    function createGame(sid, opts = {}) {
+      const sg = getGamesBySession(sid);
+      const defs = getNextGameDefaults(sid);
+      const nextNo = sg.length ? Math.max(...sg.map(x => x.game_no)) + 1 : 1;
+      const g = {
+        game_id: genId('g'),
+        session_id: sid,
+        game_no: nextNo,
+        lane_pair: opts.lane_pair !== undefined ? opts.lane_pair : defs.lane_pair,
+        start_lane: opts.start_lane || defs.start_lane,
+        is_after_move: !!opts.is_after_move,
+        total_score: 0,
+        memo: '',
+        completed: false
+      };
+      db.games.push(g);
+      saveDB();
+      return { game: g, autoFlipped: defs.autoFlipped && !opts.manualStart, mode: defs.mode };
+    }
+
+    /**
+     * One-tap +G addition directly from Top Bar (or 10F completion button):
+     * Zero confirmation dialog, auto-flips L <-> R in American mode.
+     */
+    function addGameOneTap() {
+      const { game, autoFlipped, mode } = createGame(ui.sessionId);
+      ui.gameId = game.game_id;
+      syncCursorToNext();
+      render();
+      if (autoFlipped && mode === 'american') {
+        showToast(`G${game.game_no} 作成 (アメリカン自動切替: ${game.start_lane}発)`);
+      } else {
+        showToast(`G${game.game_no} 作成 (${mode === 'single' ? 'シングル' : 'アメリカン'}: ${game.start_lane}発)`);
+      }
+    }
+
+    /**
+     * One-tap Start Lane toggle chip in Top Bar:
+     * Flips L <-> R and recalculates lane_side for all recorded shots in this game.
+     */
+    function toggleStartLaneOneTap() {
+      const game = db.games.find(g => g.game_id === ui.gameId);
+      if (!game) return;
+      const session = getSession(game.session_id);
+      const modeLabel = getSessionLaneMode(session) === 'american' ? '米' : '単';
+      game.start_lane = flipLane(game.start_lane);
+      const updated = recalcGameShotsLaneSide(game);
+      saveDB();
+      prepareDraft();
+      render();
+      showToast(
+        updated > 0
+          ? `G${game.game_no}を${modeLabel}:${game.start_lane}発へ変更（${updated}投のL/Rを再計算）`
+          : `G${game.game_no}を${modeLabel}:${game.start_lane}発へ変更`
+      );
+    }
+
     function togglePin(p) {
       const idx = ui.draft.pins_remaining.indexOf(p);
       if (idx >= 0) ui.draft.pins_remaining.splice(idx, 1);
@@ -1782,8 +2145,17 @@
       render();
     }
 
-    function quickPinAction(pins, allowFast) {
+    /**
+     * Quick preset action for pins.
+     * For 3,6,10残, auto-switches pocket_hit to '薄め' if still at default 'ジャスト' (user can override manually).
+     */
+    function quickPinAction(pins, allowFast, suggestedPocket = null) {
       ui.draft.pins_remaining = [...pins].sort((a, b) => a - b);
+
+      if (suggestedPocket && (!ui.draft.pocket_hit || ui.draft.pocket_hit === 'ジャスト')) {
+        ui.draft.pocket_hit = suggestedPocket;
+      }
+
       if (allowFast && db.settings.fastAdvance) {
         const gShots = getShotsByGame(ui.gameId);
         const fresh = getAvailPins(gShots, ui.cursor.frame, ui.cursor.shot).length === 10;
@@ -1822,9 +2194,9 @@
       const gShots = getShotsByGame(ui.gameId);
       const fShots = gShots.filter(s => s.frame_no === fNo).sort((a, b) => a.shot_no - b.shot_no);
       if (ui.cursor.frame === fNo && fShots.length > 0) {
-        const maxShot = fNo === 10 ? 3 : 2;
+        const maxS = fNo === 10 ? 3 : 2;
         const nextS = ui.cursor.shot + 1;
-        if (nextS <= maxShot && (fShots.some(s => s.shot_no === nextS) || (fNo < 10 && fShots[0].pins_knocked < 10))) {
+        if (nextS <= maxS && (fShots.some(s => s.shot_no === nextS) || (fNo < 10 && fShots[0].pins_knocked < 10))) {
           ui.cursor = { frame: fNo, shot: nextS };
         } else {
           ui.cursor = { frame: fNo, shot: 1 };
@@ -1844,16 +2216,15 @@
       const gShots = getShotsByGame(ui.gameId);
       const sc = calcScore(gShots);
       if (sc.isComplete && !findNextCursor(gShots) && ui.draft.badgeType !== 'edit') {
-        startNextGame();
+        addGameOneTap();
         return;
       }
       commitShot();
     }
 
     function commitShot() {
-      const session = getSession(ui.sessionId);
       const game = db.games.find(g => g.game_id === ui.gameId);
-      if (!game || !session) return;
+      if (!game) return;
 
       const gShots = getShotsByGame(game.game_id);
       const { frame, shot } = ui.cursor;
@@ -1861,7 +2232,7 @@
       const fresh = avail.length === 10;
       const rem = ui.draft.pins_remaining.filter(p => avail.includes(p)).sort((a, b) => a - b);
       const knocked = avail.length - rem.length;
-      const side = getLaneSide(session, game, frame);
+      const side = getLaneSide(game, frame);
 
       const rec = {
         shot_id: genId('sh'),
@@ -1876,9 +2247,7 @@
         shot_quality: ui.draft.shot_quality || '◎狙い通り',
         ball_id: Number(ui.draft.ball_id),
         stance_board: Number(ui.draft.stance_board),
-        target_board: Number(ui.draft.target_board),
-        breakpoint_board: ui.draft.breakpoint_board === '' ? null : Number(ui.draft.breakpoint_board),
-        speed_kmh: Number(ui.draft.speed_kmh) || 26.5
+        target_board: Number(ui.draft.target_board)
       };
 
       const exIdx = db.shots.findIndex(s => s.game_id === game.game_id && s.frame_no === frame && s.shot_no === shot);
@@ -1940,187 +2309,269 @@
       showToast(`F${last.frame_no}-${last.shot_no}投を取り消しました`);
     }
 
-    function createGame(sid) {
-      const sg = getGamesBySession(sid);
-      const prev = sg[sg.length - 1];
-      const g = {
-        game_id: genId('g'),
-        session_id: sid,
-        game_no: sg.length + 1,
-        lane_pair: prev ? prev.lane_pair : '15-16',
-        start_lane: prev ? prev.start_lane : 'L',
-        is_after_move: false,
-        total_score: 0,
-        memo: '',
-        completed: false
-      };
-      db.games.push(g);
-      saveDB();
-      return g;
-    }
-
-    function startNextGame() {
-      const g = createGame(ui.sessionId);
-      ui.gameId = g.game_id;
-      syncCursorToNext();
-      render();
-      showToast(`G${g.game_no} を開始しました`);
-    }
-
-    // Shot Detail & Memo Modal
-    function openShotDetailModal() {
+    // Game Memo & Quick Options Modal (NO BALL SPEED)
+    function openGameMemoModal() {
       const game = db.games.find(g => g.game_id === ui.gameId);
+      if (!game) return;
       openModal(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="font-size:15px;font-weight:900;">投球詳細・G${game.game_no}メモ</div>
-          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+          <div style="font-size:15px;font-weight:900;">G${game.game_no} メモ・設定</div>
+          <button onclick="closeModal()" style="color:#94a3b8;font-size:12px;font-weight:700;">閉じる</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div class="grid-2">
             <div>
-              <label class="form-lbl">球速 (km/h)</label>
-              <input type="number" step="0.5" class="form-input" value="${ui.draft.speed_kmh}" onchange="ui.draft.speed_kmh=Number(this.value)">
+              <label class="form-lbl">レーン番号</label>
+              <input class="form-input" value="${escHtml(game.lane_pair || '')}" placeholder="15-16" onchange="updateGameField('${game.game_id}', 'lane_pair', this.value)">
             </div>
             <div>
-              <label class="form-lbl">ブレイクポイント (枚)</label>
-              <input type="number" step="0.5" class="form-input" value="${ui.draft.breakpoint_board}" placeholder="例: 8.5" onchange="ui.draft.breakpoint_board=this.value">
+              <label class="form-lbl">BOX移動フラグ</label>
+              <button onclick="updateGameField('${game.game_id}', 'is_after_move', !${!!game.is_after_move}); openGameMemoModal();" class="btn-secondary" style="padding:8px 4px;font-size:11px;border-color:${game.is_after_move ? 'var(--amber)' : '#314569'};color:${game.is_after_move ? '#fcd34d' : '#94a3b8'};">
+                ${game.is_after_move ? '⚡ BOX移動あり' : 'BOX移動なし'}
+              </button>
             </div>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;background:#060C18;padding:10px;border-radius:10px;border:1px solid #1C2B45;">
-            <span style="font-size:12px;font-weight:700;">2投目スイープハード自動切替</span>
-            <button onclick="db.settings.autoSpareBall=!db.settings.autoSpareBall; saveDB(); openShotDetailModal();" class="badge-chip ${db.settings.autoSpareBall ? 'badge-spare' : ''}" style="padding:5px 10px;font-size:11px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#080e1a;padding:10px;border-radius:10px;border:1px solid #1e2d47;">
+            <span style="font-size:12px;font-weight:700;">2投目 #13スイープハード自動切替</span>
+            <button onclick="db.settings.autoSpareBall=!db.settings.autoSpareBall; saveDB(); prepareDraft(); openGameMemoModal();" class="badge-chip ${db.settings.autoSpareBall ? 'badge-spare' : ''}" style="padding:5px 10px;font-size:11px;">
               ${db.settings.autoSpareBall ? 'ON' : 'OFF'}
             </button>
           </div>
           <div>
             <label class="form-lbl">G${game.game_no} レーン変化・アジャストメモ</label>
-            <textarea rows="3" class="form-textarea" placeholder="例: 5Fから手前が削れて厚め。2:1インで安定。" onchange="updateGameMemo(this.value)">${escHtml(game.memo || '')}</textarea>
+            <textarea rows="3" class="form-textarea" placeholder="例: 中盤からキャリーダウンで3-6-10残。0.5枚外へ出して角度確保。" onchange="updateGameField('${game.game_id}', 'memo', this.value)">${escHtml(game.memo || '')}</textarea>
           </div>
-          <button class="btn-primary" onclick="closeModal(); render();">反映して閉じる</button>
+          <button class="btn-primary" onclick="closeModal(); render();">閉じる</button>
         </div>
       `);
     }
 
-    function updateGameMemo(val) {
-      const g = db.games.find(x => x.game_id === ui.gameId);
-      if (g) { g.memo = val; saveDB(); }
+    function updateGameField(gid, key, val) {
+      const g = db.games.find(x => x.game_id === gid);
+      if (!g) return;
+      g[key] = val;
+      saveDB();
+      if (gid === ui.gameId) prepareDraft();
+      render();
     }
 
-    // Session & Game Settings Modal
+    // =========================================================================
+    // SESSION & GAME MANAGER MODAL
+    // =========================================================================
     function openSessionGameModal() {
       const s = getSession(ui.sessionId);
       const sg = getGamesBySession(s.session_id);
-      const g = db.games.find(x => x.game_id === ui.gameId);
+      const isAm = getSessionLaneMode(s) === 'american';
+
       openModal(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="font-size:15px;font-weight:900;">セッション・ゲーム設定</div>
-          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+          <div style="font-size:15px;font-weight:900;">セッション・ゲーム管理</div>
+          <button onclick="closeModal()" style="color:#94a3b8;font-size:12px;font-weight:700;">閉じる</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:11px;">
           <div>
             <label class="form-lbl">セッション切替</label>
             <select class="form-select" onchange="selectSession(this.value); openSessionGameModal();">
-              ${db.sessions.map(x => `<option value="${x.session_id}" ${x.session_id === s.session_id ? 'selected' : ''}>${escHtml(x.date)} ${escHtml(x.center_name)} (${escHtml(x.event_type)} / ${escHtml(x.style || 'アメリカン')})</option>`).join('')}
+              ${db.sessions.map(x => `<option value="${x.session_id}" ${x.session_id === s.session_id ? 'selected' : ''}>${escHtml(x.date)} ${escHtml(x.center_name)} [${escHtml(x.event_type)}]</option>`).join('')}
             </select>
           </div>
 
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-              <label class="form-lbl" style="margin:0;">ゲーム選択</label>
-              <button class="btn-mini" onclick="startNextGame(); openSessionGameModal();">+ 新規ゲーム追加</button>
+          <div style="background:#080e1a;border:1px solid #1e2d47;border-radius:10px;padding:9px 10px;font-size:11px;color:#94a3b8;line-height:1.5;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:#f8fafc;">${escHtml(s.center_name)} · ${escHtml(s.event_type)}</strong>
+              <span class="badge-chip badge-spare">${isAm ? 'アメリカン' : 'シングル'}</span>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${sg.map(x => {
-                const sc = calcScore(getShotsByGame(x.game_id)).totalScore;
-                const act = x.game_id === ui.gameId;
-                return `<button onclick="ui.gameId='${x.game_id}'; syncCursorToNext(); closeModal(); render();" style="padding:6px 10px;border-radius:8px;font-family:var(--font-mono);font-size:12px;font-weight:800;border:1px solid ${act ? 'var(--blue)' : '#2E4266'};background:${act ? 'var(--blue)' : '#060C18'};color:${act ? '#04101B' : '#F8FAFC'};">G${x.game_no}: ${sc}</button>`;
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="grid-3">
-            <div>
-              <label class="form-lbl">レーン番号</label>
-              <input class="form-input" value="${escHtml(g.lane_pair || '')}" placeholder="15-16" onchange="updateCurrGame('lane_pair', this.value)">
-            </div>
-            <div>
-              <label class="form-lbl">開始レーン</label>
-              <select class="form-select" onchange="updateCurrGame('start_lane', this.value)">
-                <option value="L" ${(g.start_lane || 'L') === 'L' ? 'selected' : ''}>左 (L)</option>
-                <option value="R" ${g.start_lane === 'R' ? 'selected' : ''}>右 (R)</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-lbl">BOX移動直後</label>
-              <button onclick="updateCurrGame('is_after_move', !${!!g.is_after_move}); openSessionGameModal();" class="btn-secondary" style="padding:8px 4px;font-size:11px;border-color:${g.is_after_move ? 'var(--gold)' : '#2E4266'};color:${g.is_after_move ? 'var(--gold)' : '#94A3B8'};">
-                ${g.is_after_move ? '⚡移動直後' : '移動なし'}
-              </button>
-            </div>
-          </div>
-
-          <div style="background:#060C18;border:1px solid #1C2B45;border-radius:9px;padding:8px 10px;font-size:11px;color:#94A3B8;line-height:1.5;">
-            <div>パターン: <strong style="color:#F8FAFC;">${escHtml(s.pattern_name || '-')}</strong> (${s.oil_length_ft || '-'}ft / ${s.oil_volume_ml || '-'}ml / ${escHtml(s.oil_ratio || '-')})</div>
-            <div>投球方式: <strong style="color:var(--blue);">${escHtml(s.style || 'アメリカン')}</strong></div>
+            <div>パターン: ${escHtml(s.pattern_name || '-')} (${s.oil_length_ft || '-'}ft / ${s.oil_volume_ml || '-'}ml / ${escHtml(s.oil_ratio || '-')})</div>
           </div>
 
           <div class="grid-2">
-            <button class="btn-secondary" onclick="openNewSessionModal('${s.session_id}')">セッション編集</button>
-            <button class="btn-primary" onclick="openNewSessionModal(null)">+ 新規セッション</button>
+            <button class="btn-secondary" onclick="openSessionEditorModal('${s.session_id}')">セッション編集</button>
+            <button class="btn-primary" onclick="openSessionEditorModal(null)">+ 新規セッション</button>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label class="form-lbl" style="margin:0;">このセッションのゲーム (${sg.length}G)</label>
+              <button class="btn-mini" onclick="openCustomNewGameModal()">+ 詳細指定でゲーム追加</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${sg.map(x => {
+                const sc = calcScore(getShotsByGame(x.game_id)).totalScore;
+                const isCur = x.game_id === ui.gameId;
+                return `
+                  <div class="game-mgr-row ${isCur ? 'current' : ''}">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                      <button onclick="ui.gameId='${x.game_id}'; syncCursorToNext(); closeModal(); render();" style="display:flex;align-items:center;gap:6px;flex:1;text-align:left;">
+                        <span class="g-chip" style="font-size:11px;padding:2px 6px;">G${x.game_no}</span>
+                        <span class="lane-start-chip lane-start-${x.start_lane}" style="padding:2px 6px;">${x.start_lane}発</span>
+                        <span style="font-family:var(--font-mono);font-size:15px;font-weight:900;color:#f8fafc;">${sc}</span>
+                        ${isCur ? '<span style="font-size:10px;color:var(--cyan);font-weight:800;">選択中</span>' : ''}
+                      </button>
+                      <button onclick="flipGameStartInManager('${x.game_id}')" class="btn-mini" style="padding:4px 7px;">L/R反転</button>
+                      ${sg.length > 1 ? `<button onclick="confirmDeleteGame('${x.game_id}')" class="btn-mini" style="color:#fda4af;border-color:rgba(244,63,94,0.45);padding:4px 7px;">削除</button>` : ''}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input class="form-input" style="padding:5px 8px;font-size:11px;flex:1;" value="${escHtml(x.lane_pair || '')}" placeholder="レーン番号 (例: 15-16)" onchange="updateGameField('${x.game_id}', 'lane_pair', this.value)">
+                      <button onclick="updateGameField('${x.game_id}', 'is_after_move', !${!!x.is_after_move}); openSessionGameModal();" class="btn-mini" style="padding:6px 8px;color:${x.is_after_move ? '#fcd34d' : '#94a3b8'};border-color:${x.is_after_move ? 'var(--amber)' : '#314569'};">
+                        ${x.is_after_move ? '⚡BOX移動ON' : 'BOX移動OFF'}
+                      </button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
           </div>
         </div>
       `);
     }
 
+    function flipGameStartInManager(gid) {
+      const g = db.games.find(x => x.game_id === gid);
+      if (!g) return;
+      g.start_lane = flipLane(g.start_lane);
+      const cnt = recalcGameShotsLaneSide(g);
+      saveDB();
+      if (gid === ui.gameId) prepareDraft();
+      render();
+      openSessionGameModal();
+      showToast(`G${g.game_no}を${g.start_lane}発へ変更${cnt ? ` (${cnt}投のL/R再計算)` : ''}`);
+    }
+
+    function confirmDeleteGame(gid) {
+      const g = db.games.find(x => x.game_id === gid);
+      if (!g) return;
+      showConfirm(
+        `G${g.game_no} を削除`,
+        `G${g.game_no}のスコアと投球ログをすべて削除します。よろしいですか？`,
+        () => {
+          db.shots = db.shots.filter(s => s.game_id !== gid);
+          db.games = db.games.filter(x => x.game_id !== gid);
+          const remaining = getGamesBySession(ui.sessionId);
+          if (ui.gameId === gid) {
+            ui.gameId = remaining.length ? remaining[remaining.length - 1].game_id : createGame(ui.sessionId).game.game_id;
+          }
+          saveDB();
+          syncCursorToNext();
+          render();
+          openSessionGameModal();
+          showToast(`G${g.game_no}を削除しました`);
+        },
+        '削除する',
+        true
+      );
+    }
+
+    let customGameDraft = { start_lane: 'L', lane_pair: '15-16', is_after_move: false };
+
+    function openCustomNewGameModal() {
+      const defs = getNextGameDefaults(ui.sessionId);
+      customGameDraft = {
+        start_lane: defs.start_lane,
+        lane_pair: defs.lane_pair,
+        is_after_move: false
+      };
+      renderCustomNewGameModal();
+    }
+
+    function renderCustomNewGameModal() {
+      const sg = getGamesBySession(ui.sessionId);
+      const nextNo = sg.length ? Math.max(...sg.map(x => x.game_no)) + 1 : 1;
+      const defs = getNextGameDefaults(ui.sessionId);
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:900;">詳細指定で G${nextNo} を追加</div>
+          <button onclick="openSessionGameModal()" style="color:#94a3b8;font-size:12px;font-weight:700;">戻る</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          ${defs.autoFlipped ? `
+            <div style="background:${customGameDraft.start_lane === 'L' ? 'var(--cyan-soft)' : 'var(--amber-soft)'};border:1px solid ${customGameDraft.start_lane === 'L' ? 'var(--cyan)' : 'var(--amber)'};border-radius:10px;padding:9px;font-size:11.5px;font-weight:800;color:${customGameDraft.start_lane === 'L' ? '#bae6fd' : '#fde68a'};">
+              ⇄ アメリカン自動切替候補：${customGameDraft.start_lane}発（前Gは${defs.prevStart}発）
+            </div>` : ''}
+          <div>
+            <label class="form-lbl">開始レーン</label>
+            <div class="grid-2">
+              <button class="seg-choice ${customGameDraft.start_lane === 'L' ? 'active-L' : ''}" onclick="customGameDraft.start_lane='L'; renderCustomNewGameModal();">L発 (左スタート)</button>
+              <button class="seg-choice ${customGameDraft.start_lane === 'R' ? 'active-R' : ''}" onclick="customGameDraft.start_lane='R'; renderCustomNewGameModal();">R発 (右スタート)</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl">レーン番号</label>
+              <input class="form-input" value="${escHtml(customGameDraft.lane_pair)}" onchange="customGameDraft.lane_pair=this.value" placeholder="例: 17-18">
+            </div>
+            <div>
+              <label class="form-lbl">BOX移動</label>
+              <button class="seg-choice ${customGameDraft.is_after_move ? 'active-R' : ''}" style="width:100%;" onclick="customGameDraft.is_after_move=!customGameDraft.is_after_move; renderCustomNewGameModal();">
+                ${customGameDraft.is_after_move ? '⚡ BOX移動あり' : '移動なし'}
+              </button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="confirmCreateCustomGame()">G${nextNo} (${customGameDraft.start_lane}発) を追加</button>
+        </div>
+      `);
+    }
+
+    function confirmCreateCustomGame() {
+      const { game } = createGame(ui.sessionId, {
+        start_lane: customGameDraft.start_lane,
+        lane_pair: customGameDraft.lane_pair.trim() || '15-16',
+        is_after_move: customGameDraft.is_after_move,
+        manualStart: true
+      });
+      ui.gameId = game.game_id;
+      syncCursorToNext();
+      closeModal();
+      render();
+      showToast(`G${game.game_no} 作成 (${game.start_lane}発${game.is_after_move ? '・BOX移動' : ''})`);
+    }
+
     function selectSession(sid) {
       ui.sessionId = sid;
       const sg = getGamesBySession(sid);
-      ui.gameId = sg.length ? sg[sg.length - 1].game_id : createGame(sid).game_id;
+      ui.gameId = sg.length ? sg[sg.length - 1].game_id : createGame(sid).game.game_id;
       syncCursorToNext();
       render();
     }
 
-    function updateCurrGame(k, v) {
-      const g = db.games.find(x => x.game_id === ui.gameId);
-      if (g) {
-        g[k] = v;
-        saveDB();
-        prepareDraft();
-        render();
-      }
-    }
-
-    function openNewSessionModal(editId) {
+    function openSessionEditorModal(editId) {
       const s = editId ? db.sessions.find(x => x.session_id === editId) : null;
       openModal(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <div style="font-size:15px;font-weight:900;">${s ? 'セッション編集' : '新規セッション作成'}</div>
-          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+          <button onclick="closeModal()" style="color:#94a3b8;font-size:12px;font-weight:700;">閉じる</button>
         </div>
         <form onsubmit="saveSession(event, '${editId || ''}')" style="display:flex;flex-direction:column;gap:10px;">
           <div class="grid-2">
             <div><label class="form-lbl">日付</label><input name="date" type="date" required class="form-input" value="${s ? s.date : todayStr()}"></div>
-            <div><label class="form-lbl">種別</label>
+            <div><label class="form-lbl">種別 (5種)</label>
               <select name="event_type" class="form-select">
-                ${['大会予選', '決勝', 'リーグ', '練習'].map(t => `<option value="${t}" ${s && s.event_type === t ? 'selected' : ''}>${t}</option>`).join('')}
+                ${EVENT_TYPES.map(t => `<option value="${t}" ${s && s.event_type === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
             </div>
           </div>
-          <div class="grid-2">
-            <div><label class="form-lbl">センター名</label><input name="center_name" required class="form-input" value="${s ? escHtml(s.center_name) : ''}" placeholder="例: 浦和国際ボウル"></div>
-            <div><label class="form-lbl">投球方式</label>
-              <select name="style" class="form-select">
-                <option value="アメリカン" ${(!s || s.style !== 'ヨーロピアン') ? 'selected' : ''}>アメリカン</option>
-                <option value="ヨーロピアン" ${(s && s.style === 'ヨーロピアン') ? 'selected' : ''}>ヨーロピアン</option>
-              </select>
-            </div>
-          </div>
+          <div><label class="form-lbl">センター名</label><input name="center_name" required class="form-input" value="${s ? escHtml(s.center_name) : ''}" placeholder="例: さいたまボウル"></div>
           <div><label class="form-lbl">オイルパターン名</label><input name="pattern_name" class="form-input" value="${s ? escHtml(s.pattern_name || '') : ''}" placeholder="例: 42ft 大会パターン"></div>
           <div class="grid-3">
             <div><label class="form-lbl">オイル長(ft)</label><input name="oil_length_ft" type="number" class="form-input" value="${s ? (s.oil_length_ft || '') : '42'}"></div>
             <div><label class="form-lbl">オイル量(ml)</label><input name="oil_volume_ml" type="number" step="0.1" class="form-input" value="${s ? (s.oil_volume_ml || '') : ''}" placeholder="25.5"></div>
             <div><label class="form-lbl">レシオ</label><input name="oil_ratio" class="form-input" value="${s ? escHtml(s.oil_ratio || '') : ''}" placeholder="1:8"></div>
           </div>
-          <button type="submit" class="btn-primary">${s ? '更新する' : '作成して開始'}</button>
+          <div class="grid-2">
+            <div><label class="form-lbl">レーン方式</label>
+              <select name="lane_mode" class="form-select">
+                <option value="american" ${!s || s.lane_mode !== 'single' ? 'selected' : ''}>アメリカン (1G毎L/R反転)</option>
+                <option value="single" ${s && s.lane_mode === 'single' ? 'selected' : ''}>シングル (1レーン)</option>
+              </select>
+            </div>
+            ${!s ? `
+              <div><label class="form-lbl">G1 開始レーン</label>
+                <select name="init_start_lane" class="form-select">
+                  <option value="L">L発 (左スタート)</option>
+                  <option value="R">R発 (右スタート)</option>
+                </select>
+              </div>
+            ` : `<div></div>`}
+          </div>
+          <button type="submit" class="btn-primary">${s ? 'セッションを更新' : '作成してG1を開始'}</button>
         </form>
       `);
     }
@@ -2132,15 +2583,18 @@
         date: fd.get('date'),
         event_type: fd.get('event_type'),
         center_name: fd.get('center_name').trim(),
-        style: fd.get('style'),
         pattern_name: fd.get('pattern_name').trim(),
         oil_length_ft: fd.get('oil_length_ft') ? Number(fd.get('oil_length_ft')) : null,
         oil_volume_ml: fd.get('oil_volume_ml') ? Number(fd.get('oil_volume_ml')) : null,
-        oil_ratio: fd.get('oil_ratio').trim()
+        oil_ratio: fd.get('oil_ratio').trim(),
+        lane_mode: fd.get('lane_mode') === 'single' ? 'single' : 'american'
       };
       if (editId) {
         const s = db.sessions.find(x => x.session_id === editId);
-        if (s) Object.assign(s, data);
+        if (s) {
+          Object.assign(s, data);
+          getGamesBySession(s.session_id).forEach(g => recalcGameShotsLaneSide(g));
+        }
         saveDB();
         prepareDraft();
         closeModal();
@@ -2150,40 +2604,65 @@
         const ns = { session_id: genId('s'), ...data };
         db.sessions.push(ns);
         ui.sessionId = ns.session_id;
-        ui.gameId = createGame(ns.session_id).game_id;
+        const { game } = createGame(ns.session_id, {
+          start_lane: fd.get('init_start_lane') || 'L',
+          manualStart: true
+        });
+        ui.gameId = game.game_id;
         syncCursorToNext();
         closeModal();
         render();
-        showToast('新規セッションを開始しました');
+        showToast(`新規セッション開始 (${ns.event_type} / G1:${game.start_lane}発)`);
       }
     }
 
     // =========================================================================
-    // 8. TAB 2: ANALYTICS DASHBOARD
+    // 8. TAB 2: ANALYTICS DASHBOARD (INCLUDING 3-6-10 LEAVE DIAGNOSIS)
     // =========================================================================
     function renderAnalyticsTab() {
-      const targetGames = ui.analyticsFilter === 'ALL'
-        ? db.games
-        : db.games.filter(g => g.session_id === ui.analyticsFilter);
+      const eventSessions = ui.analyticsEventFilter === 'ALL'
+        ? db.sessions
+        : db.sessions.filter(s => s.event_type === ui.analyticsEventFilter);
+
+      const validSessionIds = new Set(eventSessions.map(s => s.session_id));
+      if (ui.analyticsSessionFilter !== 'ALL' && !validSessionIds.has(ui.analyticsSessionFilter)) {
+        ui.analyticsSessionFilter = 'ALL';
+      }
+
+      const targetGames = db.games.filter(g => {
+        if (!validSessionIds.has(g.session_id)) return false;
+        if (ui.analyticsSessionFilter !== 'ALL' && g.session_id !== ui.analyticsSessionFilter) return false;
+        return true;
+      });
+
       const gIds = new Set(targetGames.map(g => g.game_id));
       const shots = db.shots.filter(s => gIds.has(s.game_id));
 
       const headerHtml = `
         <div class="tab-header">
           <div class="tab-title"><span>分析</span><span class="tab-sub-brand">記録用青北</span></div>
-          <select class="form-select" style="width:auto;max-width:190px;padding:4px 8px;font-size:11px;" onchange="ui.analyticsFilter=this.value; render();">
-            <option value="ALL" ${ui.analyticsFilter === 'ALL' ? 'selected' : ''}>全期間 (${db.games.length}G)</option>
-            ${db.sessions.map(s => `<option value="${s.session_id}" ${ui.analyticsFilter === s.session_id ? 'selected' : ''}>${escHtml(s.date)} ${escHtml(s.center_name)}</option>`).join('')}
+          <select class="form-select" style="width:auto;max-width:190px;padding:4px 8px;font-size:11px;" onchange="ui.analyticsSessionFilter=this.value; render();">
+            <option value="ALL" ${ui.analyticsSessionFilter === 'ALL' ? 'selected' : ''}>全セッション (${eventSessions.length}件)</option>
+            ${eventSessions.map(s => `<option value="${s.session_id}" ${ui.analyticsSessionFilter === s.session_id ? 'selected' : ''}>${escHtml(s.date)} ${escHtml(s.center_name)}</option>`).join('')}
           </select>
+        </div>`;
+
+      const eventFilterBar = `
+        <div class="filter-pills">
+          <button class="f-pill ${ui.analyticsEventFilter === 'ALL' ? 'active' : ''}" onclick="ui.analyticsEventFilter='ALL'; ui.analyticsSessionFilter='ALL'; render();">すべて</button>
+          ${EVENT_TYPES.map(t => `
+            <button class="f-pill ${ui.analyticsEventFilter === t ? 'active' : ''}" onclick="ui.analyticsEventFilter='${t}'; ui.analyticsSessionFilter='ALL'; render();">${t}</button>
+          `).join('')}
         </div>`;
 
       if (!shots.length) {
         return `${headerHtml}
           <div class="scroll-tab">
+            ${eventFilterBar}
             <div class="card" style="text-align:center;padding:24px 16px;">
-              <div style="font-size:14px;font-weight:900;margin-bottom:6px;">投球データがまだありません</div>
-              <div style="font-size:11.5px;color:#94A3B8;margin-bottom:14px;line-height:1.5;">スコアを記録するか、大会予選3ゲーム分のリアルなサンプルデータを投入して分析画面を確認できます。</div>
-              <button class="btn-primary" onclick="loadSampleData(); switchTab('analytics');">サンプルデータ3ゲームを投入</button>
+              <div style="font-size:14px;font-weight:900;margin-bottom:6px;">該当する投球データがありません</div>
+              <div style="font-size:11.5px;color:#94a3b8;margin-bottom:14px;line-height:1.5;">スコアを記録するか、大会予選3G（L発→R発→L発・3-6-10残含む）サンプルデータを投入して分析画面を確認できます。</div>
+              <button class="btn-primary" onclick="loadSampleData(); switchTab('analytics');">サンプルデータを投入（大会予選3G）</button>
             </div>
           </div>`;
       }
@@ -2191,23 +2670,36 @@
       const activeGames = targetGames.filter(g => getShotsByGame(g.game_id).length > 0);
       const scores = activeGames.map(g => calcScore(getShotsByGame(g.game_id)).totalScore);
       const ave = scores.reduce((a, b) => a + b, 0) / (scores.length || 1);
-      const highGame = scores.length ? Math.max(...scores) : 0;
-      const lowGame = scores.length ? Math.min(...scores) : 0;
+      const highGame = Math.max(...scores);
+      const lowGame = Math.min(...scores);
+      const low170Cnt = scores.filter(sc => sc <= 170).length;
+      const low170Rate = (low170Cnt / (scores.length || 1)) * 100;
 
       const freshShots = [];
       const spareAtts = [];
+      const moveFresh = [];
+      const startLFresh = [];
+      const startRFresh = [];
+
       for (const g of activeGames) {
         const gs = getShotsByGame(g.game_id);
         for (const s of gs) {
           const av = getAvailPins(gs, s.frame_no, s.shot_no);
-          if (av.length === 10) freshShots.push(s);
-          else spareAtts.push({ shot: s, before: av });
+          if (av.length === 10) {
+            freshShots.push(s);
+            if (g.is_after_move && s.frame_no <= 3) moveFresh.push(s);
+            if (g.start_lane === 'R') startRFresh.push(s);
+            else startLFresh.push(s);
+          } else {
+            spareAtts.push({ shot: s, before: av });
+          }
         }
       }
 
+      const isPocket = (s) => ['薄め', 'ジャスト', '厚め'].includes(s.pocket_hit);
       const nFresh = freshShots.length || 1;
       const strikes = freshShots.filter(s => s.pins_knocked === 10).length;
-      const pockets = freshShots.filter(s => ['薄め', 'ジャスト', '厚め'].includes(s.pocket_hit));
+      const pockets = freshShots.filter(isPocket);
       const pocketStrikes = pockets.filter(s => s.pins_knocked === 10).length;
       const splits = freshShots.filter(s => s.is_split).length;
 
@@ -2223,13 +2715,22 @@
       const tenRate = tenAtts.length ? (tenConv / tenAtts.length) * 100 : null;
       const splitRate = (splits / nFresh) * 100;
 
+      // Start Lane (L発 vs R発) & BOX Move (1-3F)
+      const startLGames = activeGames.filter(g => g.start_lane !== 'R');
+      const startRGames = activeGames.filter(g => g.start_lane === 'R');
+      const startLAve = startLGames.length ? startLGames.reduce((s, g) => s + calcScore(getShotsByGame(g.game_id)).totalScore, 0) / startLGames.length : null;
+      const startRAve = startRGames.length ? startRGames.reduce((s, g) => s + calcScore(getShotsByGame(g.game_id)).totalScore, 0) / startRGames.length : null;
+      const startLStrike = startLFresh.length ? (startLFresh.filter(s => s.pins_knocked === 10).length / startLFresh.length) * 100 : null;
+      const startRStrike = startRFresh.length ? (startRFresh.filter(s => s.pins_knocked === 10).length / startRFresh.length) * 100 : null;
+      const movePocket = moveFresh.length ? (moveFresh.filter(isPocket).length / moveFresh.length) * 100 : null;
+
       // Left vs Right Lane Bias
       const calcSide = (side) => {
         const arr = freshShots.filter(s => s.lane_side === side);
         const n = arr.length || 1;
         return {
           n: arr.length,
-          pocket: (arr.filter(s => ['薄め', 'ジャスト', '厚め'].includes(s.pocket_hit)).length / n) * 100,
+          pocket: (arr.filter(isPocket).length / n) * 100,
           strike: (arr.filter(s => s.pins_knocked === 10).length / n) * 100,
           high: (arr.filter(s => ['厚め', '裏', 'ノーズ'].includes(s.pocket_hit)).length / n) * 100,
           light: (arr.filter(s => s.pocket_hit === '薄め').length / n) * 100
@@ -2238,41 +2739,69 @@
       const stL = calcSide('L');
       const stR = calcSide('R');
 
-      // Pin Leave & Entry Angle Diagnostics
-      const tenLeaves = freshShots.filter(s => s.pins_remaining.length === 1 && s.pins_remaining[0] === 10);
+      // Explicit Remaining Pin & Entry Angle Diagnostics:
+      // 10ピン残 / 7ピン残 / 3-6-10残 / 4・9ピン(厚め) / スプリット
+      const tenLeaves = freshShots.filter(s => pinsEqual(s.pins_remaining, [10]));
       const tenGood = tenLeaves.filter(s => s.shot_quality === '◎狙い通り').length;
-      const highLeaves = freshShots.filter(s => s.pins_remaining.some(p => [4, 7, 9].includes(p)) && !s.pins_remaining.includes(1)).length;
 
-      let diagText = 'ポケット率・キャリー率のバランスが良好です。現状のラインと入射角を維持しましょう。';
-      if (tenGood >= 2 && highLeaves >= 2) {
-        diagText = `◎投球での10ピン残り(${tenGood}回)と厚め残り(${highLeaves}回)が混在しています。レーン変化によるキャリーダウン/手前枯れの境目のため、0.5〜1枚イン移動またはパール系へのボールチェンジを検討してください。`;
-      } else if (tenGood >= 2) {
-        diagText = `◎狙い通りでの10ピン残りが${tenGood}回発生しています。手前のエネルギーロスまたは入射角不足のサインです。0.5枚イン移動か、やや走って切れるパール系への切替が有効です。`;
-      } else if (highLeaves >= 3) {
-        diagText = `4/7/9ピンの厚め系残りが${highLeaves}回発生しています。オイル削れに対して2:1イン移動やボールダウンのタイミングを1〜2フレーム早めるとスプリット回避につながります。`;
-      } else if (splits >= 2) {
-        diagText = `スプリットが${splits}回（${splitRate.toFixed(1)}%）発生しています。厚め/裏への食い込みを抑えるため、早めのアジャストを意識してください。`;
+      const sevenLeaves = freshShots.filter(s => pinsEqual(s.pins_remaining, [7]));
+
+      const leaves3610 = freshShots.filter(s => pinsEqual(s.pins_remaining, [3, 6, 10]));
+      const leaves3610Good = leaves3610.filter(s => s.shot_quality === '◎狙い通り').length;
+      const leaves3610Out = leaves3610.filter(s => s.shot_quality === '△外ミス').length;
+      const att3610 = spareAtts.filter(a => pinsEqual(a.before, [3, 6, 10]));
+      const conv3610 = att3610.filter(a => a.shot.pins_remaining.length === 0).length;
+
+      const thick49Leaves = freshShots.filter(s =>
+        !s.is_split &&
+        !s.pins_remaining.includes(1) &&
+        s.pins_remaining.some(p => p === 4 || p === 9)
+      );
+
+      // Actionable physical diagnostics
+      const diagItems = [];
+      if (leaves3610.length > 0) {
+        if (leaves3610Good >= 1) {
+          diagItems.push(`3-6-10残が${leaves3610.length}回（うち◎狙い通り${leaves3610Good}回）：オイル伸び（キャリーダウン）や奥の滑りによる薄めヒット傾向です。0.5〜1枚外へ寄せるか、強めのカバー（ソリッド/ハイブリッド）またはブレイクポイントを少し手前に設定して角度を確保しましょう。`);
+        } else {
+          diagItems.push(`3-6-10残が${leaves3610.length}回（外ミス${leaves3610Out}回）：外へ出し過ぎて戻り切らない薄め傾向です。フッキングポイントを締め、出し過ぎを抑える意識が有効です。`);
+        }
+      }
+      if (tenGood >= 2) {
+        diagItems.push(`◎狙い通りでの10ピン残りが${tenGood}回：入射角不足または手前でのエネルギーロス傾向。0.5〜1枚イン移動やパール系ボールへの切替でバックエンドのパワーを温存しましょう。`);
+      }
+      if (thick49Leaves.length >= 2 || sevenLeaves.length >= 2) {
+        diagItems.push(`厚め残り（4/9ピン:${thick49Leaves.length}回・7ピン:${sevenLeaves.length}回）：オイル削れに対する食いつきが強まっています。2:1イン移動を1フレーム早めるか対称コアへ落とすと厚め・スプリットを防止できます。`);
+      }
+      if (diagItems.length === 0) {
+        diagItems.push('ポケット入射角とピン飛びのバランスが良好です。現在のライン基準とボール選びを継続しつつ、左右レーン差の微調整で安定して210〜220台を狙えます。');
       }
 
-      // Ball Performance
+      // Ball Performance Table
       const bMap = new Map();
       freshShots.forEach(s => {
-        if (!bMap.has(s.ball_id)) bMap.set(s.ball_id, { ball: getBall(s.ball_id), n: 0, x: 0, p: 0 });
+        if (!bMap.has(s.ball_id)) bMap.set(s.ball_id, { ball: getBall(s.ball_id), n: 0, x: 0, p: 0, px: 0 });
         const o = bMap.get(s.ball_id);
         o.n++;
+        const pk = isPocket(s);
         if (s.pins_knocked === 10) o.x++;
-        if (['薄め', 'ジャスト', '厚め'].includes(s.pocket_hit)) o.p++;
+        if (pk) {
+          o.p++;
+          if (s.pins_knocked === 10) o.px++;
+        }
       });
       const bStats = [...bMap.values()].sort((a, b) => b.n - a.n);
 
-      // Inline SVG Game Score Line Chart with 200 & 210 target lines
-      const pts = activeGames.map((g, idx) => ({
-        lbl: activeGames.length <= 6 ? `G${g.game_no}` : `${idx + 1}`,
+      // Game Progression SVG Line Chart (200 & 210 target lines + L発/R発 nodes)
+      const pts = activeGames.map(g => ({
+        lbl: `G${g.game_no}`,
+        startLane: g.start_lane,
+        startTag: `${g.start_lane}発`,
         sc: calcScore(getShotsByGame(g.game_id)).totalScore
       }));
-      const W = 320, H = 120, px = 30, py = 18;
+      const W = 320, H = 134, px = 32, pyTop = 20, pyBot = 28;
       const minY = 120, maxY = 280;
-      const mapY = (v) => H - py - ((Math.min(maxY, Math.max(minY, v)) - minY) / (maxY - minY)) * (H - py * 2);
+      const mapY = (v) => H - pyBot - ((Math.min(maxY, Math.max(minY, v)) - minY) / (maxY - minY)) * (H - pyTop - pyBot);
       const step = pts.length > 1 ? (W - px * 2) / (pts.length - 1) : 0;
       const coords = pts.map((p, i) => ({
         x: pts.length > 1 ? px + i * step : W / 2,
@@ -2291,41 +2820,62 @@
           <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.max(0, pct || 0))}%;background:${color};"></div></div>
         </div>`;
 
-      const xGoal = `<span class="kpi-goal" style="background:${strikeRate >= 60 ? 'var(--emerald-soft)' : 'var(--gold-soft)'};color:${strikeRate >= 60 ? '#6EE7B7' : '#FCD34D'};">目標60%+</span>`;
-      const tenGoal = `<span class="kpi-goal" style="background:${(tenRate !== null && tenRate >= 95) ? 'var(--emerald-soft)' : 'var(--gold-soft)'};color:${(tenRate !== null && tenRate >= 95) ? '#6EE7B7' : '#FCD34D'};">目標95%+</span>`;
-
       return `
         ${headerHtml}
         <div class="scroll-tab">
-          <!-- KPI Cards (8 Metrics) -->
+          ${eventFilterBar}
+
+          <!-- 8 Core KPIs -->
           <div class="grid-2">
-            ${kpiCard('アベレージ', ave.toFixed(1), `${activeGames.length}G (最低 ${lowGame})`, (ave / 300) * 100, 'var(--blue)')}
-            ${kpiCard('ハイゲーム', String(highGame), `シリーズ計 ${scores.reduce((a, b) => a + b, 0)}`, (highGame / 300) * 100, 'var(--gold)')}
-            ${kpiCard('ストライク率', `${strikeRate.toFixed(1)}%`, `${strikes}/${freshShots.length}投`, strikeRate, 'var(--emerald)', xGoal)}
-            ${kpiCard('ポケット率', `${pocketRate.toFixed(1)}%`, `${pockets.length}/${freshShots.length}投`, pocketRate, 'var(--blue)')}
-            ${kpiCard('ポケット時キャリー率', `${carryRate.toFixed(1)}%`, `${pocketStrikes}/${pockets.length}ポケ`, carryRate, 'var(--emerald)')}
+            ${kpiCard('アベレージ', ave.toFixed(1), `${activeGames.length}G計 ${scores.reduce((a, b) => a + b, 0)}`, (ave / 300) * 100, 'var(--cyan)')}
+            ${kpiCard('ハイ / ロー (170以下)', `${highGame} / ${lowGame}`, `170以下率 ${low170Rate.toFixed(0)}% (${low170Cnt}G)`, (highGame / 300) * 100, 'var(--amber)')}
+            ${kpiCard('ストライク率', `${strikeRate.toFixed(1)}%`, `${strikes}/${freshShots.length}投`, strikeRate, 'var(--emerald)', `<span class="kpi-goal" style="background:${strikeRate >= 60 ? 'var(--emerald-soft)' : 'var(--amber-soft)'};color:${strikeRate >= 60 ? '#6ee7b7' : '#fcd34d'};">目標60%</span>`)}
+            ${kpiCard('ポケットヒット率', `${pocketRate.toFixed(1)}%`, `${pockets.length}/${freshShots.length}投`, pocketRate, 'var(--cyan)')}
+            ${kpiCard('キャリー率 (ポケX)', `${carryRate.toFixed(1)}%`, `${pocketStrikes}/${pockets.length}ポケ`, carryRate, 'var(--emerald)')}
+            ${kpiCard('10ピンカバー率', tenRate !== null ? `${tenRate.toFixed(1)}%` : '—', `${tenConv}/${tenAtts.length}回`, tenRate, 'var(--amber)', `<span class="kpi-goal" style="background:${(tenRate !== null && tenRate >= 95) ? 'var(--emerald-soft)' : 'var(--amber-soft)'};color:${(tenRate !== null && tenRate >= 95) ? '#6ee7b7' : '#fcd34d'};">目標95%</span>`)}
             ${kpiCard('シングルピンカバー', singleRate !== null ? `${singleRate.toFixed(1)}%` : '—', `${singleConv}/${singleAtts.length}回`, singleRate, 'var(--cyan)')}
-            ${kpiCard('10ピンカバー率', tenRate !== null ? `${tenRate.toFixed(1)}%` : '—', `${tenConv}/${tenAtts.length}回`, tenRate, 'var(--gold)', tenGoal)}
             ${kpiCard('スプリット率', `${splitRate.toFixed(1)}%`, `${splits}回発生`, splitRate, 'var(--rose)')}
+          </div>
+
+          <!-- Start Lane (L発 vs R発) & BOX Move (1-3F) -->
+          <div class="card">
+            <div class="card-title">開始レーン別 (L発 vs R発) ＆ BOX移動直後</div>
+            <div class="grid-3" style="text-align:center;">
+              <div style="background:#080e1a;border:1px solid rgba(56,189,248,0.3);padding:8px 4px;border-radius:9px;">
+                <div style="font-size:10px;font-weight:800;color:var(--cyan);">L発 (${startLGames.length}G)</div>
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:900;margin-top:2px;">${startLAve !== null ? startLAve.toFixed(1) : '—'}</div>
+                <div style="font-size:9px;color:#94a3b8;">Ave / X ${startLStrike !== null ? startLStrike.toFixed(0) : '-'}%</div>
+              </div>
+              <div style="background:#080e1a;border:1px solid rgba(245,158,11,0.32);padding:8px 4px;border-radius:9px;">
+                <div style="font-size:10px;font-weight:800;color:var(--amber);">R発 (${startRGames.length}G)</div>
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:900;margin-top:2px;">${startRAve !== null ? startRAve.toFixed(1) : '—'}</div>
+                <div style="font-size:9px;color:#94a3b8;">Ave / X ${startRStrike !== null ? startRStrike.toFixed(0) : '-'}%</div>
+              </div>
+              <div style="background:#080e1a;border:1px solid #1e2d47;padding:8px 4px;border-radius:9px;">
+                <div style="font-size:10px;font-weight:800;color:var(--emerald);">BOX移動 1-3F</div>
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:900;margin-top:2px;">${movePocket !== null ? `${movePocket.toFixed(0)}%` : '—'}</div>
+                <div style="font-size:9px;color:#94a3b8;">ポケ率 (${moveFresh.length}投)</div>
+              </div>
+            </div>
           </div>
 
           <!-- Left vs Right Lane Bias -->
           <div class="card">
             <div class="card-title">
-              <span>左右レーン別バイアス比較</span>
-              <span style="font-family:var(--font-mono);font-size:10px;color:#94A3B8;">L:${stL.n}投 / R:${stR.n}投</span>
+              <span>左右レーン (L vs R) バイアス比較</span>
+              <span style="font-family:var(--font-mono);font-size:10px;color:#94a3b8;">L:${stL.n}投 / R:${stR.n}投</span>
             </div>
             ${[
-              { n: 'ポケット率', l: stL.pocket, r: stR.pocket, c: 'var(--blue)' },
+              { n: 'ポケット率', l: stL.pocket, r: stR.pocket, c: 'var(--cyan)' },
               { n: 'ストライク率', l: stL.strike, r: stR.strike, c: 'var(--emerald)' },
               { n: '厚め・裏比率', l: stL.high, r: stR.high, c: 'var(--rose)' },
-              { n: '薄め比率', l: stL.light, r: stR.light, c: 'var(--gold)' }
+              { n: '薄め比率', l: stL.light, r: stR.light, c: 'var(--amber)' }
             ].map(row => `
               <div style="margin-bottom:8px;">
                 <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);margin-bottom:3px;">
-                  <span style="color:var(--blue);">L ${row.l.toFixed(0)}%</span>
-                  <span style="color:#94A3B8;font-family:var(--font-sans);">${row.n}</span>
-                  <span style="color:var(--gold);">${row.r.toFixed(0)}% R</span>
+                  <span style="color:var(--cyan);">L ${row.l.toFixed(0)}%</span>
+                  <span style="color:#94a3b8;font-family:var(--font-sans);">${row.n}</span>
+                  <span style="color:var(--amber);">${row.r.toFixed(0)}% R</span>
                 </div>
                 <div class="grid-2" style="gap:4px;">
                   <div class="bar-track" style="margin:0;display:flex;justify-content:flex-end;"><div class="bar-fill" style="width:${row.l}%;background:${row.c};"></div></div>
@@ -2334,68 +2884,87 @@
               </div>`).join('')}
           </div>
 
-          <!-- Pin Leave & Entry Angle Diagnosis -->
+          <!-- Remaining Pin & Entry Angle Diagnostics (10 / 7 / 3-6-10 / 4・9 / Split) -->
           <div class="card">
-            <div class="card-title">残りピン傾向＆入射角診断</div>
-            <div class="grid-3" style="text-align:center;margin-bottom:8px;">
-              <div style="background:#060C18;padding:8px 4px;border-radius:9px;">
-                <div style="font-size:10px;color:#94A3B8;">10ピン残</div>
-                <div style="font-family:var(--font-mono);font-size:17px;font-weight:900;color:var(--gold);">${tenLeaves.length}</div>
-                <div style="font-size:9px;color:#64748B;">うち◎投球 ${tenGood}回</div>
+            <div class="card-title">残りピン＆入射角診断</div>
+            <div class="grid-3" style="text-align:center;margin-bottom:6px;">
+              <div style="background:#080e1a;padding:7px 4px;border-radius:9px;border:1px solid #1e2d47;">
+                <div style="font-size:10px;color:#94a3b8;">10ピン残</div>
+                <div style="font-family:var(--font-mono);font-size:16px;font-weight:900;color:var(--amber);">${tenLeaves.length}</div>
+                <div style="font-size:9px;color:#64748b;">◎狙い通り ${tenGood}回</div>
               </div>
-              <div style="background:#060C18;padding:8px 4px;border-radius:9px;">
-                <div style="font-size:10px;color:#94A3B8;">厚め(4/7/9)</div>
-                <div style="font-family:var(--font-mono);font-size:17px;font-weight:900;color:var(--rose);">${highLeaves}</div>
-                <div style="font-size:9px;color:#64748B;">移動遅れ指標</div>
+              <div style="background:#080e1a;padding:7px 4px;border-radius:9px;border:1px solid #1e2d47;">
+                <div style="font-size:10px;color:#94a3b8;">7ピン残</div>
+                <div style="font-family:var(--font-mono);font-size:16px;font-weight:900;color:var(--cyan);">${sevenLeaves.length}</div>
+                <div style="font-size:9px;color:#64748b;">やや厚め指標</div>
               </div>
-              <div style="background:#060C18;padding:8px 4px;border-radius:9px;">
-                <div style="font-size:10px;color:#94A3B8;">スプリット</div>
-                <div style="font-family:var(--font-mono);font-size:17px;font-weight:900;color:var(--rose);">${splits}</div>
-                <div style="font-size:9px;color:#64748B;">${splitRate.toFixed(1)}%</div>
+              <div style="background:#080e1a;padding:7px 4px;border-radius:9px;border:1px solid rgba(245,158,11,0.45);">
+                <div style="font-size:10px;color:#fcd34d;font-weight:800;">3-6-10残</div>
+                <div style="font-family:var(--font-mono);font-size:16px;font-weight:900;color:var(--amber);">${leaves3610.length}</div>
+                <div style="font-size:9px;color:#94a3b8;">カバー ${conv3610}/${att3610.length}</div>
               </div>
             </div>
-            <div style="font-size:11px;color:#E2E8F0;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);border-radius:9px;padding:8px 10px;line-height:1.5;">
-              ${diagText}
+            <div class="grid-2" style="text-align:center;margin-bottom:8px;">
+              <div style="background:#080e1a;padding:6px 4px;border-radius:9px;border:1px solid #1e2d47;">
+                <div style="font-size:10px;color:#94a3b8;">4/9ピン (厚め)</div>
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:900;color:var(--rose);">${thick49Leaves.length}回</div>
+              </div>
+              <div style="background:#080e1a;padding:6px 4px;border-radius:9px;border:1px solid #1e2d47;">
+                <div style="font-size:10px;color:#94a3b8;">スプリット</div>
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:900;color:var(--rose);">${splits}回 (${splitRate.toFixed(1)}%)</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${diagItems.map(txt => `
+                <div style="font-size:11px;color:#e2e8f0;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);border-radius:9px;padding:8px 10px;line-height:1.5;">
+                  ${txt}
+                </div>
+              `).join('')}
             </div>
           </div>
 
-          <!-- Inline SVG Game Score Line Chart -->
+          <!-- Game Progression SVG Chart -->
           <div class="card">
             <div class="card-title">
               <span>ゲーム別スコア推移</span>
               <span style="font-size:9.5px;font-family:var(--font-mono);">
-                <span style="color:var(--gold);">--200</span> / <span style="color:var(--emerald);">--210目標</span>
+                <span style="color:var(--amber);">--200</span> / <span style="color:var(--emerald);">--210目標</span>
               </span>
             </div>
-            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:122px;overflow:visible;">
-              <line x1="${px}" y1="${y200}" x2="${W - 10}" y2="${y200}" stroke="#F59E0B" stroke-dasharray="4 3" stroke-opacity="0.6"/>
-              <text x="${px - 4}" y="${y200 + 3}" text-anchor="end" fill="#F59E0B" font-size="8.5" font-family="monospace">200</text>
-              <line x1="${px}" y1="${y210}" x2="${W - 10}" y2="${y210}" stroke="#10B981" stroke-dasharray="4 3" stroke-opacity="0.7"/>
-              <text x="${px - 4}" y="${y210 + 3}" text-anchor="end" fill="#10B981" font-size="8.5" font-family="monospace">210</text>
-              ${pts.length > 1 ? `<path d="${pathD}" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:136px;overflow:visible;">
+              <line x1="${px}" y1="${y200}" x2="${W - 10}" y2="${y200}" stroke="#f59e0b" stroke-dasharray="4 3" stroke-opacity="0.6"/>
+              <text x="${px - 4}" y="${y200 + 3}" text-anchor="end" fill="#f59e0b" font-size="8.5" font-family="monospace">200</text>
+              <line x1="${px}" y1="${y210}" x2="${W - 10}" y2="${y210}" stroke="#10b981" stroke-dasharray="4 3" stroke-opacity="0.72"/>
+              <text x="${px - 4}" y="${y210 + 3}" text-anchor="end" fill="#10b981" font-size="8.5" font-family="monospace">210</text>
+              ${pts.length > 1 ? `<path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
               ${coords.map(c => `
-                <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#070D1A" stroke="#38BDF8" stroke-width="2.5"/>
-                <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" fill="#F8FAFC" font-size="10" font-family="monospace" font-weight="800">${c.sc}</text>
-                <text x="${c.x}" y="${H - 2}" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="monospace">${c.lbl}</text>
+                <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#0b1220" stroke="${c.startLane === 'R' ? '#f59e0b' : '#38bdf8'}" stroke-width="2.5"/>
+                <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" fill="#f8fafc" font-size="10" font-family="monospace" font-weight="800">${c.sc}</text>
+                <text x="${c.x}" y="${H - 13}" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">${c.lbl}</text>
+                <text x="${c.x}" y="${H - 2}" text-anchor="middle" fill="${c.startLane === 'R' ? '#f59e0b' : '#38bdf8'}" font-size="8.5" font-family="monospace" font-weight="800">${c.startTag}</text>
               `).join('')}
             </svg>
           </div>
 
-          <!-- Ball Performance List -->
+          <!-- Ball Performance Table -->
           <div class="card">
             <div class="card-title">ボール別パフォーマンス (1投目)</div>
             <div style="display:flex;flex-direction:column;gap:6px;">
-              ${bStats.map(b => `
-                <div style="display:flex;justify-content:space-between;align-items:center;background:#060C18;padding:8px 10px;border-radius:9px;gap:8px;">
-                  <div style="min-width:0;">
-                    <div style="font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.ball.ball_id}: ${escHtml(b.ball.name)}</div>
-                    <div style="font-size:10px;color:#94A3B8;">${escHtml(b.ball.cover_type)} · ${b.n}投</div>
-                  </div>
-                  <div style="display:flex;gap:12px;font-family:var(--font-mono);flex-shrink:0;text-align:right;">
-                    <div><div style="font-size:9px;color:#64748B;">X率</div><div style="font-size:12px;font-weight:900;color:var(--emerald);">${((b.x / b.n) * 100).toFixed(0)}%</div></div>
-                    <div><div style="font-size:9px;color:#64748B;">ポケ率</div><div style="font-size:12px;font-weight:900;color:var(--blue);">${((b.p / b.n) * 100).toFixed(0)}%</div></div>
-                  </div>
-                </div>`).join('')}
+              ${bStats.map(b => {
+                const cRate = b.p ? ((b.px / b.p) * 100).toFixed(0) : '-';
+                return `
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:#080e1a;padding:8px 10px;border-radius:9px;gap:8px;">
+                    <div style="min-width:0;">
+                      <div style="font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${b.ball.ball_id} ${escHtml(b.ball.name)}</div>
+                      <div style="font-size:10px;color:#94a3b8;">${escHtml(b.ball.cover_type)} · ${b.n}投</div>
+                    </div>
+                    <div style="display:flex;gap:10px;font-family:var(--font-mono);flex-shrink:0;text-align:right;">
+                      <div><div style="font-size:9px;color:#64748b;">X率</div><div style="font-size:11.5px;font-weight:900;color:var(--emerald);">${((b.x / b.n) * 100).toFixed(0)}%</div></div>
+                      <div><div style="font-size:9px;color:#64748b;">ポケ率</div><div style="font-size:11.5px;font-weight:900;color:var(--cyan);">${((b.p / b.n) * 100).toFixed(0)}%</div></div>
+                      <div><div style="font-size:9px;color:#64748b;">キャリー</div><div style="font-size:11.5px;font-weight:900;color:var(--amber);">${cRate}%</div></div>
+                    </div>
+                  </div>`;
+              }).join('')}
             </div>
           </div>
         </div>`;
@@ -2413,33 +2982,33 @@
         <div class="scroll-tab">
           ${db.balls.map(b => `
             <div class="card" onclick="openBallModal(${b.ball_id})" style="cursor:pointer;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px;">
                 <div style="min-width:0;">
                   <div style="font-size:13px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                    <span style="color:var(--blue);font-family:var(--font-mono);margin-right:4px;">#${b.ball_id}</span>${escHtml(b.name)}
+                    <span style="color:var(--cyan);font-family:var(--font-mono);margin-right:4px;">#${b.ball_id}</span>${escHtml(b.name)}
                   </div>
-                  <div style="font-size:10px;color:#94A3B8;margin-top:2px;">${escHtml(b.brand)} · ${escHtml(b.core_type)} · ${escHtml(b.condition)}</div>
+                  <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${escHtml(b.brand)} · ${escHtml(b.core_type)} · ${escHtml(b.condition)}</div>
                 </div>
                 <span class="badge-chip badge-spare">${escHtml(b.cover_type)}</span>
               </div>
-              <div style="font-size:10px;color:#94A3B8;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              <div style="font-size:10px;color:#94a3b8;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 ${escHtml(b.cover_name)} / ${escHtml(b.core_name)}
               </div>
               <div class="grid-3" style="font-size:10px;">
-                <div style="background:#060C18;padding:6px;border-radius:8px;">
-                  <div style="color:#64748B;">RG / Diff</div>
-                  <div style="font-family:var(--font-mono);font-weight:800;">${b.rg} / ${b.diff}</div>
+                <div style="background:#080e1a;padding:6px;border-radius:8px;">
+                  <div style="color:#64748b;">RG / Diff</div>
+                  <div style="font-family:var(--font-mono);font-weight:800;">${b.rg} / ${Number(b.diff).toFixed(3)}</div>
                 </div>
-                <div style="background:#060C18;padding:6px;border-radius:8px;">
-                  <div style="color:#64748B;">現在表面</div>
-                  <div style="color:var(--blue);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(b.current_surface)}</div>
+                <div style="background:#080e1a;padding:6px;border-radius:8px;">
+                  <div style="color:#64748b;">現在表面</div>
+                  <div style="color:var(--cyan);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(b.current_surface)}</div>
                 </div>
-                <div style="background:#060C18;padding:6px;border-radius:8px;">
-                  <div style="color:#64748B;">メンテ後G</div>
-                  <div style="font-family:var(--font-mono);font-weight:900;color:${b.games_since_maint >= 30 ? 'var(--gold)' : 'var(--emerald)'};">${b.games_since_maint} G</div>
+                <div style="background:#080e1a;padding:6px;border-radius:8px;">
+                  <div style="color:#64748b;">メンテ後G</div>
+                  <div style="font-family:var(--font-mono);font-weight:900;color:${b.games_since_maint >= 30 ? 'var(--amber)' : 'var(--emerald)'};">${b.games_since_maint} G</div>
                 </div>
               </div>
-              ${b.layout_memo ? `<div style="font-size:10px;color:#94A3B8;font-family:var(--font-mono);margin-top:6px;">Layout: ${escHtml(b.layout_memo)}</div>` : ''}
+              ${b.layout_memo ? `<div style="font-size:10px;color:#94a3b8;font-family:var(--font-mono);margin-top:6px;">Layout: ${escHtml(b.layout_memo)}</div>` : ''}
             </div>`).join('')}
         </div>`;
     }
@@ -2449,7 +3018,7 @@
       openModal(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <div style="font-size:15px;font-weight:900;">${b ? `#${b.ball_id} ${escHtml(b.name)}` : '新規ボール追加'}</div>
-          <button onclick="closeModal()" style="color:#94A3B8;font-size:12px;font-weight:700;">閉じる</button>
+          <button onclick="closeModal()" style="color:#94a3b8;font-size:12px;font-weight:700;">閉じる</button>
         </div>
         <form onsubmit="saveBall(event, ${id || 'null'})" style="display:flex;flex-direction:column;gap:10px;">
           ${!b ? `
@@ -2478,22 +3047,22 @@
               <div><label class="form-lbl">適正</label><input name="condition" value="ミディアム" class="form-input"></div>
             </div>
           ` : `
-            <div style="background:#060C18;padding:8px 10px;border-radius:9px;font-size:11px;color:#94A3B8;line-height:1.55;">
-              <div>メーカー: <span style="color:#F8FAFC;">${escHtml(b.brand)}</span> (${escHtml(b.condition)})</div>
-              <div>カバー: <span style="color:#F8FAFC;">${escHtml(b.cover_name)}</span></div>
-              <div>コア: <span style="color:#F8FAFC;">${escHtml(b.core_name)} (${escHtml(b.core_type)})</span></div>
-              <div>RG / Diff: <span style="color:#F8FAFC;font-family:var(--font-mono);">${b.rg} / ${b.diff}</span> · 箱出し: <span style="color:#F8FAFC;">${escHtml(b.box_surface)}</span></div>
+            <div style="background:#080e1a;padding:8px 10px;border-radius:9px;font-size:11px;color:#94a3b8;line-height:1.55;">
+              <div>メーカー: <span style="color:#f8fafc;">${escHtml(b.brand)}</span> (${escHtml(b.condition)})</div>
+              <div>カバー: <span style="color:#f8fafc;">${escHtml(b.cover_name)}</span></div>
+              <div>コア: <span style="color:#f8fafc;">${escHtml(b.core_name)} (${escHtml(b.core_type)})</span></div>
+              <div>RG / Diff: <span style="color:#f8fafc;font-family:var(--font-mono);">${b.rg} / ${Number(b.diff).toFixed(3)}</span> · 箱出し: <span style="color:#f8fafc;">${escHtml(b.box_surface)}</span></div>
             </div>
           `}
           <div><label class="form-lbl">現在の表面仕上げ</label><input name="current_surface" class="form-input" value="${b ? escHtml(b.current_surface) : '#2000 アブラロン'}"></div>
           <div><label class="form-lbl">レイアウト・メモ</label><input name="layout_memo" class="form-input" value="${b ? escHtml(b.layout_memo || '') : ''}" placeholder="例: 4.5 x 4 x 2 / 2LS #3"></div>
           ${b ? `
-            <div style="display:flex;justify-content:space-between;align-items:center;background:#060C18;padding:10px;border-radius:10px;border:1px solid #1C2B45;">
+            <div style="display:flex;justify-content:space-between;align-items:center;background:#080e1a;padding:10px;border-radius:10px;border:1px solid #1e2d47;">
               <div>
-                <div style="font-size:10px;color:#94A3B8;">メンテ後使用ゲーム数</div>
+                <div style="font-size:10px;color:#94a3b8;">メンテ後使用ゲーム数</div>
                 <div style="font-family:var(--font-mono);font-size:16px;font-weight:900;color:var(--emerald);">${b.games_since_maint} G</div>
               </div>
-              <button type="button" onclick="resetMaint(${b.ball_id})" class="btn-mini" style="color:var(--gold);padding:6px 10px;">メンテ完了リセット</button>
+              <button type="button" onclick="resetMaint(${b.ball_id})" class="btn-mini" style="color:var(--amber);padding:6px 10px;">メンテ完了リセット</button>
             </div>` : ''}
           <button type="submit" class="btn-primary">保存する</button>
         </form>
@@ -2547,7 +3116,7 @@
     }
 
     // =========================================================================
-    // 10. TAB 4: DATA / CSV / JSON BACKUP / SAMPLE
+    // 10. TAB 4: DATA / CSV (NO SPEED COLUMN) / JSON BACKUP / SAMPLE
     // =========================================================================
     function renderDataTab() {
       return `
@@ -2568,9 +3137,9 @@
           <div class="card">
             <div class="card-title">JSON 全データバックアップ / 復元</div>
             <div class="grid-2">
-              <button class="btn-secondary" style="color:var(--blue);" onclick="exportJSON()">JSONバックアップ保存</button>
+              <button class="btn-secondary" style="color:var(--cyan);" onclick="exportJSON()">JSONバックアップ保存</button>
               <label class="btn-secondary" style="cursor:pointer;">
-                JSONファイル復元
+                JSON復元インポート
                 <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
               </label>
             </div>
@@ -2578,16 +3147,16 @@
 
           <div class="card" style="display:flex;flex-direction:column;gap:8px;">
             <div class="card-title" style="margin:0;">サンプルデータ・初期化</div>
-            <button class="btn-primary" onclick="loadSampleData()">大会予選3ゲーム分のリアルなサンプルデータを投入</button>
+            <button class="btn-primary" onclick="loadSampleData()">サンプルデータを投入（大会予選3G・3-6-10残含む / Ave 212）</button>
             <button class="btn-danger" onclick="confirmReset()">全データを初期化</button>
           </div>
 
           <div class="card">
-            <div class="card-title">iPhoneホーム画面への追加手順 (PWA)</div>
-            <ol style="margin:0;padding-left:18px;font-size:11.5px;color:#94A3B8;line-height:1.65;">
+            <div class="card-title">iPhoneホーム画面追加 (PWA)</div>
+            <ol style="margin:0;padding-left:18px;font-size:11.5px;color:#94a3b8;line-height:1.65;">
               <li>iPhoneのSafariで「記録用青北」を開きます。</li>
-              <li>下部メニューの共有アイコン（□に↑）から「ホーム画面に追加」を選択します。</li>
-              <li>ホーム画面のアイコンから起動すると、全画面・完全オフラインで動作します。</li>
+              <li>下部の共有ボタン（□に↑）から「ホーム画面に追加」をタップします。</li>
+              <li>ホーム画面から起動すると全画面・完全オフラインで動作します。</li>
             </ol>
           </div>
         </div>`;
@@ -2610,7 +3179,13 @@
         showToast(`${tbl} にデータがありません`);
         return;
       }
-      const keys = Object.keys(rows[0]);
+      const colOrder = {
+        sessions: ['session_id', 'date', 'center_name', 'event_type', 'pattern_name', 'oil_length_ft', 'oil_volume_ml', 'oil_ratio', 'lane_mode'],
+        games: ['game_id', 'session_id', 'game_no', 'lane_pair', 'start_lane', 'is_after_move', 'total_score', 'memo'],
+        shots: ['shot_id', 'game_id', 'frame_no', 'shot_no', 'lane_side', 'pins_remaining', 'pins_knocked', 'is_split', 'pocket_hit', 'shot_quality', 'ball_id', 'stance_board', 'target_board'],
+        balls: ['ball_id', 'name', 'brand', 'cover_type', 'cover_name', 'core_type', 'core_name', 'rg', 'diff', 'box_surface', 'current_surface', 'condition', 'layout_memo', 'games_since_maint']
+      };
+      const keys = colOrder[tbl] || Object.keys(rows[0]);
       const esc = v => {
         if (v === null || v === undefined) return '';
         const s = Array.isArray(v) ? v.join('|') : String(v);
@@ -2637,11 +3212,13 @@
             throw new Error('invalid');
           }
           db = { ...db, ...parsed };
+          migrateData();
           saveDB();
           ui.sessionId = db.sessions[db.sessions.length - 1]?.session_id || null;
           const sg = getGamesBySession(ui.sessionId);
           ui.gameId = sg[sg.length - 1]?.game_id || null;
-          ui.analyticsFilter = 'ALL';
+          ui.analyticsEventFilter = 'ALL';
+          ui.analyticsSessionFilter = 'ALL';
           syncCursorToNext();
           render();
           showToast('JSONからデータを復元しました');
@@ -2655,28 +3232,30 @@
     function confirmReset() {
       showConfirm(
         '全データ初期化',
-        '記録されたすべてのセッション・ゲーム・投球データを削除し、所持ボール13球を初期状態に戻します。よろしいですか？',
+        '記録されたすべてのセッション・ゲーム・投球を削除し、所持ボール13球を初期状態に戻します。よろしいですか？',
         () => {
           try { localStorage.removeItem(STORE_KEY); } catch (e) {}
           db.sessions = [];
           db.games = [];
           db.shots = [];
           db.balls = JSON.parse(JSON.stringify(INITIAL_BALLS));
-          ui.analyticsFilter = 'ALL';
+          ui.analyticsEventFilter = 'ALL';
+          ui.analyticsSessionFilter = 'ALL';
           loadDB();
           render();
           showToast('全データを初期化しました');
         },
-        '初期化する'
+        '初期化する',
+        true
       );
     }
 
     // =========================================================================
-    // 11. REALISTIC 3-GAME TOURNAMENT SAMPLE DATA (2-HANDED RIGHTY, AVE ~212)
+    // 11. SAMPLE DATA: 大会予選 3G (L発 -> R発 -> L発 / Ave 212.0, INCLUDES 3-6-10)
     // =========================================================================
     function loadSampleData() {
       const sid = genId('s_smp');
-      const sampleSession = {
+      db.sessions.push({
         session_id: sid,
         date: todayStr(),
         center_name: 'さいたまボウル',
@@ -2685,18 +3264,17 @@
         oil_length_ft: 42,
         oil_volume_ml: 25.5,
         oil_ratio: '1:7',
-        style: 'アメリカン'
-      };
-      db.sessions.push(sampleSession);
+        lane_mode: 'american'
+      });
 
-      const addGame = (gNo, lp, move, memo, framesSpec) => {
+      const addGame = (gNo, lp, startLane, move, memo, framesSpec) => {
         const gid = genId(`g${gNo}`);
         const g = {
           game_id: gid,
           session_id: sid,
           game_no: gNo,
           lane_pair: lp,
-          start_lane: 'L',
+          start_lane: startLane,
           is_after_move: move,
           total_score: 0,
           memo,
@@ -2706,7 +3284,7 @@
 
         framesSpec.forEach((fArr, idx) => {
           const fNo = idx + 1;
-          const side = getLaneSide(sampleSession, g, fNo);
+          const side = getLaneSide(g, fNo);
           fArr.forEach((sh, j) => {
             const sNo = j + 1;
             const prevAv = sNo === 1 ? 10 : (sh.fresh ? 10 : sh.prevLen);
@@ -2725,9 +3303,7 @@
               shot_quality: sh.q,
               ball_id: sh.b,
               stance_board: sh.st,
-              target_board: sh.tg,
-              breakpoint_board: sh.bp || 9.0,
-              speed_kmh: sh.spd || 27.0
+              target_board: sh.tg
             });
           });
         });
@@ -2735,22 +3311,22 @@
         g.total_score = calcScore(getShotsByGame(gid)).totalScore;
       };
 
-      // G1: フィジックスグランジャー(#3) 215点
-      addGame(1, '15-16', false, '1G目はフィジックスグランジャー。内寄りラインから安定スタート。', [
-        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 26, tg: 15 }],
-        [{ rem: [10], p: '薄め', q: '◎狙い通り', b: 3, st: 26, tg: 15 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
-        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 26, tg: 15 }],
+      // G1: L発 (15-16), 2Fに3-6-10残(外ミス・薄め), 216点
+      addGame(1, '15-16', 'L', false, 'G1(L発) 2F外ミスで3-6-10残カバー。4Fからフィジックスグランジャーで安定し216点。', [
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 1, st: 26, tg: 15 }],
+        [{ rem: [3, 6, 10], p: '薄め', q: '△外ミス', b: 1, st: 26, tg: 15 }, { rem: [], prevLen: 3, q: '◎狙い通り', b: 13, st: 30, tg: 17 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 1, st: 26, tg: 15 }],
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 27, tg: 15.5 }],
         [{ rem: [4], p: '厚め', q: '△内ミス', b: 3, st: 27, tg: 15.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 18, tg: 14 }],
         [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 28, tg: 16 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 28, tg: 16 }],
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 28, tg: 16 }],
-        [{ rem: [4, 7], p: '厚め', q: '△内ミス', b: 3, st: 29, tg: 16.5 }, { rem: [], prevLen: 2, q: '◎狙い通り', b: 13, st: 18, tg: 14 }],
+        [{ rem: [7], p: '厚め', q: '△内ミス', b: 3, st: 29, tg: 16.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 17, tg: 13 }],
         [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 29, tg: 16.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }, { rem: [], fresh: true, p: 'ジャスト', q: '◎狙い通り', b: 3, st: 29, tg: 16.5 }]
       ]);
 
-      // G2: BOX移動後、5Fからフィジックスエラ(#7)へ変更 217点
-      addGame(2, '17-18', true, 'BOX移動直後に厚め4-6スプリット。5Fからフィジックスエラへ切替でターキー。', [
+      // G2: R発 (17-18・BOX移動あり), 8Fにキャリーダウンによる3-6-10残(◎狙い通り・薄め), 215点
+      addGame(2, '17-18', 'R', true, 'G2(R発・BOX移動) 5Fからフィジックスエラ。8Fにキャリーダウンで3-6-10残も確実にカバーし215点。', [
         [{ rem: [4, 6], p: '厚め', q: '◎狙い通り', b: 3, st: 29, tg: 16.5 }, { rem: [6], prevLen: 2, q: '◎狙い通り', b: 13, st: 20, tg: 15 }],
         [{ rem: [7], p: '厚め', q: '△内ミス', b: 3, st: 31, tg: 17.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 17, tg: 13 }],
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 3, st: 31, tg: 17.5 }],
@@ -2758,13 +3334,13 @@
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 28, tg: 16 }],
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 28, tg: 16 }],
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 28, tg: 16 }],
-        [{ rem: [10], p: '薄め', q: '△外ミス', b: 7, st: 28, tg: 16 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
-        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 29, tg: 16.5 }],
-        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 29, tg: 16.5 }, { rem: [10], fresh: true, p: 'ジャスト', q: '◎狙い通り', b: 7, st: 29, tg: 16.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }]
+        [{ rem: [3, 6, 10], p: '薄め', q: '◎狙い通り', b: 7, st: 28, tg: 16 }, { rem: [], prevLen: 3, q: '◎狙い通り', b: 13, st: 30, tg: 17 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 27, tg: 15.5 }],
+        [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 7, st: 27, tg: 15.5 }, { rem: [10], fresh: true, p: 'ジャスト', q: '◎狙い通り', b: 7, st: 27, tg: 15.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }]
       ]);
 
-      // G3: BOX移動後、バブルガムバイブ(#8)へボールダウン 205点
-      addGame(3, '19-20', true, '3G目はバブルガムバイブへダウン。5Fの10ピンミスが惜しいが205で粘り。', [
+      // G3: L発 (19-20・BOX移動あり), バブルガムバイブ(#8)へダウン, 205点
+      addGame(3, '19-20', 'L', true, 'G3(L発・BOX移動) バブルガムバイブへダウン。5F10ピンミス後に立て直し205点。', [
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 27, tg: 15.5 }],
         [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 27, tg: 15.5 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }],
         [{ rem: [], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 27, tg: 15.5 }],
@@ -2777,7 +3353,7 @@
         [{ rem: [10], p: 'ジャスト', q: '◎狙い通り', b: 8, st: 30, tg: 17 }, { rem: [], prevLen: 1, q: '◎狙い通り', b: 13, st: 33, tg: 18 }, { rem: [10], fresh: true, p: '薄め', q: '△外ミス', b: 8, st: 30, tg: 17 }]
       ]);
 
-      [3, 7, 8].forEach(id => {
+      [1, 3, 7, 8].forEach(id => {
         const b = db.balls.find(x => x.ball_id === id);
         if (b) b.games_since_maint = (b.games_since_maint || 0) + 1;
       });
@@ -2785,11 +3361,12 @@
       ui.sessionId = sid;
       const sg = getGamesBySession(sid);
       ui.gameId = sg[sg.length - 1].game_id;
-      ui.analyticsFilter = sid;
+      ui.analyticsEventFilter = 'ALL';
+      ui.analyticsSessionFilter = sid;
       syncCursorToNext();
       saveDB();
       render();
-      showToast('大会予選3ゲーム(Ave 212.3)を投入しました');
+      showToast('大会予選3G (3-6-10残含む / Ave 212.0) を投入しました');
     }
 
     // Bootstrap
