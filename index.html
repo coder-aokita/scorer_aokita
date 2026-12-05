@@ -1038,6 +1038,90 @@
       padding: 16px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     }
+
+    /* SNS Share Image Modal */
+    .share-ratio-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .share-ratio-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .share-ratio-btn .ratio-sub {
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.78;
+    }
+    .share-ratio-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .share-preview-wrap {
+      background: #040914;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+    .share-preview-img {
+      max-width: 100%;
+      max-height: 46vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      display: block;
+    }
+    .btn-share-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+    .btn-share-icon svg {
+      width: 13px;
+      height: 13px;
+    }
+    .btn-mini-share {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+    .btn-mini-share svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
     #toast {
       position: fixed;
       top: calc(10px + var(--sat));
@@ -2002,6 +2086,7 @@
         +     '<button class="btn-add-g" onclick="quickAddGame()" title="ワンタップで次ゲームを追加">+G</button>'
         +     '<button class="lane-chip lane-' + game.start_lane + '" onclick="flipStartLane()" title="タップで開始レーン切替">' + laneChipText + '</button>'
         +     '<button class="fast-btn ' + (db.settings.fastAdvance ? 'on' : '') + '" onclick="toggleFastAdvance()">⚡X/即</button>'
+        +     '<button class="btn-share-icon" onclick="openShareImageModal(ui.sessionId)" title="SNS結果画像を作成">' + ICON_SHARE_SVG + '</button>'
         +   '</div>'
         + '</header>'
 
@@ -2380,6 +2465,7 @@
         +       '<button class="btn-secondary" onclick="toggleSessionMode()">' + (s.game_mode === 'single' ? 'シングル(片側固定)' : 'アメリカン(L/R交互)') + '</button>'
         +     '</div>'
         +   '</div>'
+        +   '<button type="button" class="btn-secondary" style="color:var(--blue);border-color:rgba(56,189,248,0.45);display:inline-flex;align-items:center;justify-content:center;gap:6px;" onclick="openShareImageModal(\'' + s.session_id + '\')">' + ICON_SHARE_SVG + '<span>このセッションのSNS結果画像を作成</span></button>'
         +   '<div class="grid-2">'
         +     '<button class="btn-secondary" onclick="openSessionFormModal(\'' + s.session_id + '\')">セッション編集</button>'
         +     '<button class="btn-primary" onclick="openSessionFormModal(null)">+ 新規セッション</button>'
@@ -2516,7 +2602,10 @@
 
       const headerHtml = '<div class="tab-header">'
         + '<div class="tab-title"><span>分析</span><span class="brand-tag">記録用青北</span></div>'
-        + '<span class="badge-chip badge-spare">' + targetGames.length + 'G / ' + shots.length + '投</span>'
+        + '<div class="header-actions">'
+        +   '<button class="btn-mini-share" onclick="openShareImageModal(ui.analyticsSessionFilter === \'ALL\' ? null : ui.analyticsSessionFilter)">' + ICON_SHARE_SVG + '<span>SNS画像</span></button>'
+        +   '<span class="badge-chip badge-spare">' + targetGames.length + 'G / ' + shots.length + '投</span>'
+        + '</div>'
         + '</div>';
 
       // FIXED 2-ROW FILTER HEADER (NEVER SCROLLS OUT OF VIEW)
@@ -3025,6 +3114,859 @@
       saveDB();
       render();
       showToast('初期ボールの不足分 ' + addedCount + '球 を復元しました');
+    }
+
+    // =========================================================================
+    // 9.5. SNS SHARE IMAGE GENERATOR (SESSION SUMMARY: 1:1 / 16:9 / 9:16)
+    // =========================================================================
+    const ICON_SHARE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/></svg>';
+
+    const shareState = {
+      sessionId: null,
+      ratio: '1:1',
+      dataUrl: '',
+      filename: 'bowling_result.png'
+    };
+
+    function buildShareSessionData(sessionId) {
+      const session = getSession(sessionId);
+      if (!session) return null;
+
+      const rawGames = getGamesBySession(session.session_id)
+        .filter(g => getShotsByGame(g.game_id).length > 0);
+      if (!rawGames.length) return null;
+
+      const freshShots = [];
+      const spareAtts = [];
+      let cleanFrames = 0;
+      let completedFrames = 0;
+      let noMissGames = 0;
+
+      const games = rawGames.map(g => {
+        const gs = getShotsByGame(g.game_id);
+        const sc = calcScore(gs);
+
+        let gameCompletedF = 0;
+        let gameCleanF = 0;
+        sc.frames.forEach((f, idx) => {
+          if (f.cum !== null) {
+            gameCompletedF++;
+            const isClean = idx < 9
+              ? (f.marks[1] === 'X' || f.marks[1] === '/')
+              : (f.marks[0] === 'X' || f.marks[1] === '/');
+            if (isClean) gameCleanF++;
+          }
+        });
+        completedFrames += gameCompletedF;
+        cleanFrames += gameCleanF;
+        const isNoMiss = sc.isComplete && gameCompletedF === 10 && gameCleanF === 10;
+        if (isNoMiss) noMissGames++;
+
+        gs.forEach(s => {
+          const av = getAvailPins(gs, s.frame_no, s.shot_no);
+          if (av.length === 10) {
+            freshShots.push(s);
+          } else {
+            spareAtts.push({ shot: s, before: av });
+          }
+        });
+
+        return {
+          game_no: g.game_no,
+          totalScore: sc.totalScore,
+          frames: sc.frames,
+          isComplete: sc.isComplete,
+          isNoMiss: isNoMiss
+        };
+      });
+
+      const scores = games.map(g => g.totalScore);
+      const totalPins = scores.reduce((a, b) => a + b, 0);
+      const average = totalPins / games.length;
+      const highGame = Math.max.apply(null, scores);
+
+      const isPocket = function(p) { return p === '薄め' || p === 'ジャスト' || p === '厚め'; };
+      const nFresh = freshShots.length;
+      const strikes = freshShots.filter(s => s.pins_knocked === 10).length;
+      const pockets = freshShots.filter(s => isPocket(s.pocket_hit)).length;
+      const nSpares = spareAtts.length;
+      const spareConv = spareAtts.filter(a => a.shot.pins_remaining.length === 0).length;
+
+      return {
+        session: session,
+        games: games,
+        totalPins: totalPins,
+        average: average,
+        highGame: highGame,
+        noMissGames: noMissGames,
+        stats: {
+          strikeRate: nFresh ? (strikes / nFresh) * 100 : 0,
+          strikeSub: strikes + '/' + nFresh,
+          spareRate: nSpares ? (spareConv / nSpares) * 100 : null,
+          spareSub: nSpares ? (spareConv + '/' + nSpares) : '0/0',
+          pocketRate: nFresh ? (pockets / nFresh) * 100 : 0,
+          pocketSub: pockets + '/' + nFresh,
+          cleanRate: completedFrames ? (cleanFrames / completedFrames) * 100 : 0,
+          cleanSub: cleanFrames + '/' + completedFrames + 'F'
+        }
+      };
+    }
+
+    function canvasRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawShareBackground(ctx, W, H) {
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#040914');
+      bg.addColorStop(0.5, '#0a152a');
+      bg.addColorStop(1, '#050b18');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ambient Glows
+      const g1 = ctx.createRadialGradient(W * 0.88, H * 0.08, 10, W * 0.88, H * 0.08, Math.max(W, H) * 0.52);
+      g1.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+      g1.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      const g2 = ctx.createRadialGradient(W * 0.12, H * 0.92, 10, W * 0.12, H * 0.92, Math.max(W, H) * 0.48);
+      g2.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
+      g2.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Top Accent Bar
+      const topBar = ctx.createLinearGradient(0, 0, W, 0);
+      topBar.addColorStop(0, '#0ea5e9');
+      topBar.addColorStop(0.5, '#38bdf8');
+      topBar.addColorStop(1, '#10b981');
+      ctx.fillStyle = topBar;
+      ctx.fillRect(0, 0, W, 8);
+    }
+
+    function drawShareHeader(ctx, x, y, w, data, scale) {
+      const s = scale || 1;
+      const dateDisp = String(data.session.date || '').replace(/-/g, '.');
+      const evtText = String(data.session.event_type || 'セッション');
+      const gCountText = data.games.length + 'G';
+
+      // Date
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '900 ' + Math.round(30 * s) + 'px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const cy = y + 26 * s;
+      ctx.fillText(dateDisp, x, cy);
+      const dateW = ctx.measureText(dateDisp).width;
+
+      // Event Pill
+      ctx.font = '800 ' + Math.round(18 * s) + 'px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
+      const pillPadX = 14 * s;
+      const pillW = ctx.measureText(evtText).width + pillPadX * 2;
+      const pillH = 34 * s;
+      const pillX = x + dateW + 16 * s;
+      canvasRoundRect(ctx, pillX, cy - pillH / 2, pillW, pillH, 999);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.textAlign = 'center';
+      ctx.fillText(evtText, pillX + pillW / 2, cy + 1);
+
+      // Game Count Pill
+      const gPillW = ctx.measureText(gCountText).width + 22 * s;
+      const gPillX = pillX + pillW + 10 * s;
+      canvasRoundRect(ctx, gPillX, cy - pillH / 2, gPillW, pillH, 999);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.48)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(gCountText, gPillX + gPillW / 2, cy + 1);
+
+      // Right Brand Tag
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '900 ' + Math.round(22 * s) + 'px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
+      ctx.fillText('記録用青北', x + w, cy - 8 * s);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 ' + Math.round(12 * s) + 'px ui-monospace, "SF Mono", Consolas, monospace';
+      ctx.fillText('BOWLING SESSION RESULT', x + w, cy + 13 * s);
+      ctx.textAlign = 'left';
+    }
+
+    function drawStatCard(ctx, x, y, w, h, label, valueText, subText, pct, color) {
+      canvasRoundRect(ctx, x, y, w, h, 16);
+      ctx.fillStyle = 'rgba(17, 28, 51, 0.9)';
+      ctx.fill();
+      ctx.strokeStyle = '#1e2d4a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const padX = Math.max(14, w * 0.08);
+      const padY = Math.max(12, h * 0.13);
+
+      // Label & Sub
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 ' + Math.round(Math.min(18, h * 0.145)) + 'px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+      ctx.fillText(label, x + padX, y + padY);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 ' + Math.round(Math.min(16, h * 0.13)) + 'px ui-monospace, "SF Mono", Consolas, monospace';
+      ctx.fillText(subText, x + w - padX, y + padY + 1);
+
+      // Value
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.font = '900 ' + Math.round(Math.min(44, h * 0.34)) + 'px ui-monospace, "SF Mono", Consolas, sans-serif';
+      ctx.fillText(valueText, x + padX, y + h * 0.56);
+
+      // Progress Bar
+      const barH = Math.max(6, Math.round(h * 0.06));
+      const barY = y + h - padY - barH;
+      const barW = w - padX * 2;
+      canvasRoundRect(ctx, x + padX, barY, barW, barH, barH / 2);
+      ctx.fillStyle = '#070d1c';
+      ctx.fill();
+
+      const clamped = Math.max(0, Math.min(100, pct === null ? 0 : pct));
+      if (clamped > 0) {
+        canvasRoundRect(ctx, x + padX, barY, Math.max(barH, barW * (clamped / 100)), barH, barH / 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    }
+
+    function drawScoreSheetRow(ctx, x, y, w, h, g) {
+      const is200 = g.totalScore >= 200;
+      const is250 = g.totalScore >= 250;
+
+      // Outer Card
+      canvasRoundRect(ctx, x, y, w, h, 14);
+      ctx.fillStyle = 'rgba(13, 23, 44, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = is250
+        ? 'rgba(245, 158, 11, 0.55)'
+        : (is200 ? 'rgba(56, 189, 248, 0.45)' : '#1e2d4a');
+      ctx.lineWidth = is200 ? 1.8 : 1.3;
+      ctx.stroke();
+
+      const leftW = Math.max(54, Math.min(72, w * 0.068));
+      const rightW = Math.max(82, Math.min(116, w * 0.11));
+      const sheetX = x + leftW;
+      const sheetW = w - leftW - rightW;
+
+      // Left Game Label
+      ctx.save();
+      canvasRoundRect(ctx, x, y, leftW, h, 14);
+      ctx.fillStyle = 'rgba(7, 13, 28, 0.65)';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '900 ' + Math.round(Math.min(24, h * 0.23)) + 'px ui-monospace, "SF Mono", Consolas, monospace';
+      ctx.fillText('G' + g.game_no, x + leftW / 2, y + h / 2);
+
+      // Divider left & right
+      ctx.strokeStyle = 'rgba(30, 45, 74, 0.95)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sheetX, y + 6);
+      ctx.lineTo(sheetX, y + h - 6);
+      ctx.moveTo(sheetX + sheetW, y + 6);
+      ctx.lineTo(sheetX + sheetW, y + h - 6);
+      ctx.stroke();
+
+      // 10-Frame Grid
+      const totalUnits = 9 + 1.45;
+      const unitW = sheetW / totalUnits;
+      const headH = Math.round(h * 0.21);
+      const markH = Math.round(h * 0.38);
+      const cumH = h - headH - markH;
+
+      const headFont = Math.max(10, Math.round(headH * 0.58));
+      const markFont = Math.max(13, Math.round(Math.min(markH * 0.66, unitW * 0.36)));
+      const cumFont = Math.max(14, Math.round(Math.min(cumH * 0.62, unitW * 0.42)));
+
+      let curX = sheetX;
+      for (let i = 0; i < 10; i++) {
+        const f = g.frames[i];
+        const fw = i < 9 ? unitW : (sheetW - unitW * 9);
+
+        // Frame Header
+        ctx.fillStyle = 'rgba(7, 13, 28, 0.55)';
+        ctx.fillRect(curX, y + 1, fw, headH);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '800 ' + headFont + 'px ui-monospace, "SF Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), curX + fw / 2, y + headH / 2 + 1);
+
+        // Frame vertical divider
+        if (i > 0) {
+          ctx.strokeStyle = 'rgba(30, 45, 74, 0.9)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(curX, y + 1);
+          ctx.lineTo(curX, y + h - 1);
+          ctx.stroke();
+        }
+
+        // Marks row
+        const slots = i < 9 ? 2 : 3;
+        const slotW = fw / slots;
+        const markY = y + headH;
+
+        ctx.strokeStyle = 'rgba(30, 45, 74, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(curX, markY);
+        ctx.lineTo(curX + fw, markY);
+        ctx.moveTo(curX, markY + markH);
+        ctx.lineTo(curX + fw, markY + markH);
+        ctx.stroke();
+
+        for (let sIdx = 0; sIdx < slots; sIdx++) {
+          const sx = curX + slotW * sIdx;
+          const mk = f.marks[sIdx] || '';
+          const sp = !!f.splits[sIdx];
+
+          if (mk === 'X') {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.fillRect(sx + 0.5, markY + 0.5, slotW - 1, markH - 1);
+          } else if (mk === '/') {
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+            ctx.fillRect(sx + 0.5, markY + 0.5, slotW - 1, markH - 1);
+          }
+
+          if (sIdx > 0) {
+            ctx.strokeStyle = 'rgba(30, 45, 74, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(sx, markY);
+            ctx.lineTo(sx, markY + markH);
+            ctx.stroke();
+          }
+
+          if (mk) {
+            const cx = sx + slotW / 2;
+            const cy = markY + markH / 2 + 1;
+            if (sp) {
+              const rad = Math.min(slotW, markH) * 0.37;
+              ctx.beginPath();
+              ctx.arc(cx, cy - 0.5, rad, 0, Math.PI * 2);
+              ctx.strokeStyle = '#fb7185';
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+              ctx.fillStyle = '#fda4af';
+            } else if (mk === 'X') {
+              ctx.fillStyle = '#38bdf8';
+            } else if (mk === '/') {
+              ctx.fillStyle = '#10b981';
+            } else if (mk === '-') {
+              ctx.fillStyle = '#64748b';
+            } else {
+              ctx.fillStyle = '#e2e8f0';
+            }
+            ctx.font = '900 ' + markFont + 'px ui-monospace, "SF Mono", Consolas, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(mk, cx, cy);
+          }
+        }
+
+        // Cumulative score
+        const cumY = markY + markH;
+        ctx.font = '900 ' + cumFont + 'px ui-monospace, "SF Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (f.cum !== null) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(String(f.cum), curX + fw / 2, cumY + cumH / 2 + 1);
+        } else {
+          ctx.fillStyle = '#334155';
+          ctx.fillText('·', curX + fw / 2, cumY + cumH / 2);
+        }
+
+        curX += fw;
+      }
+
+      // Right Total Score
+      const rx = sheetX + sheetW + rightW / 2;
+      const scoreColor = is250 ? '#fbbf24' : (is200 ? '#38bdf8' : '#f8fafc');
+      ctx.fillStyle = scoreColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + Math.round(Math.min(36, h * 0.36)) + 'px ui-monospace, "SF Mono", Consolas, sans-serif';
+      ctx.fillText(String(g.totalScore), rx, y + h / 2 - (g.isNoMiss ? 8 : 0));
+
+      if (g.isNoMiss) {
+        ctx.fillStyle = '#10b981';
+        ctx.font = '800 ' + Math.max(10, Math.round(h * 0.115)) + 'px ui-monospace, "SF Mono", Consolas, monospace';
+        ctx.fillText('CLEAN', rx, y + h / 2 + Math.round(h * 0.22));
+      }
+    }
+
+    function drawGamesListArea(ctx, x, y, w, h, games) {
+      const maxVisible = games.length <= 8 ? games.length : 7;
+      const hasOverflow = games.length > maxVisible;
+      const overflowH = hasOverflow ? 38 : 0;
+      const availH = h - overflowH;
+      const gap = games.length >= 6 ? 10 : 14;
+      const maxRowH = games.length <= 3 ? 138 : (games.length === 4 ? 124 : 112);
+      const calcRowH = Math.floor((availH - gap * (maxVisible - 1)) / maxVisible);
+      const rowH = Math.max(66, Math.min(maxRowH, calcRowH));
+      const totalUsedH = rowH * maxVisible + gap * (maxVisible - 1) + overflowH;
+      const startY = y + Math.max(0, Math.floor((h - totalUsedH) / 2));
+
+      for (let i = 0; i < maxVisible; i++) {
+        drawScoreSheetRow(ctx, x, startY + i * (rowH + gap), w, rowH, games[i]);
+      }
+
+      if (hasOverflow) {
+        const rest = games.slice(maxVisible);
+        const restText = '他 ' + rest.length + 'G: ' + rest.map(g => 'G' + g.game_no + ' ' + g.totalScore).join('  /  ');
+        const oy = startY + maxVisible * (rowH + gap) + 4;
+        canvasRoundRect(ctx, x, oy, w, 30, 8);
+        ctx.fillStyle = 'rgba(17, 28, 51, 0.78)';
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 15px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(restText, x + w / 2, oy + 15);
+      }
+    }
+
+    function drawShareCanvas(data, ratio) {
+      const dims = ratio === '16:9'
+        ? { W: 1600, H: 900 }
+        : (ratio === '9:16' ? { W: 1080, H: 1920 } : { W: 1080, H: 1080 });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = dims.W;
+      canvas.height = dims.H;
+      const ctx = canvas.getContext('2d');
+      const W = dims.W, H = dims.H;
+
+      drawShareBackground(ctx, W, H);
+
+      const st = data.stats;
+      const aveStr = data.average.toFixed(1);
+      const aveColor = data.average >= 200 ? '#38bdf8' : '#f8fafc';
+      const spareValStr = st.spareRate !== null ? st.spareRate.toFixed(1) + '%' : '-';
+
+      const statItems = [
+        { label: 'STRIKE', val: st.strikeRate.toFixed(1) + '%', sub: st.strikeSub, pct: st.strikeRate, color: '#38bdf8' },
+        { label: 'SPARE', val: spareValStr, sub: st.spareSub, pct: st.spareRate, color: '#10b981' },
+        { label: 'POCKET', val: st.pocketRate.toFixed(1) + '%', sub: st.pocketSub, pct: st.pocketRate, color: '#a78bfa' },
+        { label: 'CLEAN', val: st.cleanRate.toFixed(1) + '%', sub: st.cleanSub, pct: st.cleanRate, color: '#f59e0b' }
+      ];
+
+      if (ratio === '1:1') {
+        const pad = 44;
+        const cw = W - pad * 2;
+        drawShareHeader(ctx, pad, 34, cw, data, 1);
+
+        // Hero 3-card Strip
+        const heroY = 104, heroH = 140, hGap = 14;
+        const aveW = Math.round(cw * 0.40);
+        const subW = Math.floor((cw - aveW - hGap * 2) / 2);
+
+        // Average Card
+        canvasRoundRect(ctx, pad, heroY, aveW, heroH, 18);
+        const aveBg = ctx.createLinearGradient(pad, heroY, pad + aveW, heroY + heroH);
+        aveBg.addColorStop(0, 'rgba(14, 165, 233, 0.22)');
+        aveBg.addColorStop(1, 'rgba(16, 185, 129, 0.14)');
+        ctx.fillStyle = aveBg;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('AVERAGE', pad + 22, heroY + 18);
+        ctx.fillStyle = aveColor;
+        ctx.font = '900 68px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(aveStr, pad + 20, heroY + 46);
+
+        // Total Pins Card
+        const totX = pad + aveW + hGap;
+        canvasRoundRect(ctx, totX, heroY, subW, heroH, 18);
+        ctx.fillStyle = 'rgba(17, 28, 51, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#1e2d4a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 16px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('TOTAL (' + data.games.length + 'G)', totX + 20, heroY + 20);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '900 54px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(String(data.totalPins), totX + 20, heroY + 54);
+
+        // High Game Card
+        const hiX = totX + subW + hGap;
+        canvasRoundRect(ctx, hiX, heroY, cw - aveW - subW - hGap * 2, heroH, 18);
+        ctx.fillStyle = 'rgba(17, 28, 51, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#1e2d4a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 16px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('HIGH GAME', hiX + 20, heroY + 20);
+        ctx.fillStyle = data.highGame >= 200 ? '#10b981' : '#f8fafc';
+        ctx.font = '900 54px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(String(data.highGame), hiX + 20, heroY + 54);
+
+        // Score Sheets Area
+        drawGamesListArea(ctx, pad, 264, cw, 594, data.games);
+
+        // 4 Stats Row
+        const stY = 878, stH = 136, stGap = 14;
+        const stW = (cw - stGap * 3) / 4;
+        statItems.forEach((it, idx) => {
+          drawStatCard(ctx, pad + idx * (stW + stGap), stY, stW, stH, it.label, it.val, it.sub, it.pct, it.color);
+        });
+
+        // Footer
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 14px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText('記録用青北  ·  BOWLING SCORE SUMMARY', W / 2, H - 30);
+
+      } else if (ratio === '16:9') {
+        const pad = 42;
+        const cw = W - pad * 2;
+        drawShareHeader(ctx, pad, 28, cw, data, 1);
+
+        const bodyY = 98;
+        const bodyH = H - bodyY - 46;
+        const leftW = 446;
+        const colGap = 24;
+        const rightX = pad + leftW + colGap;
+        const rightW = cw - leftW - colGap;
+
+        // Left: Average Hero
+        const aveH = 192;
+        canvasRoundRect(ctx, pad, bodyY, leftW, aveH, 18);
+        const aveBg = ctx.createLinearGradient(pad, bodyY, pad + leftW, bodyY + aveH);
+        aveBg.addColorStop(0, 'rgba(14, 165, 233, 0.24)');
+        aveBg.addColorStop(1, 'rgba(16, 185, 129, 0.14)');
+        ctx.fillStyle = aveBg;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('SESSION AVERAGE', pad + 24, bodyY + 22);
+        ctx.fillStyle = aveColor;
+        ctx.font = '900 84px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(aveStr, pad + 22, bodyY + 60);
+
+        if (data.noMissGames > 0) {
+          ctx.fillStyle = '#34d399';
+          ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+          ctx.fillText('NO MISS ' + data.noMissGames + 'G', pad + 26, bodyY + 158);
+        }
+
+        // Left: Total & High
+        const midY = bodyY + aveH + 14;
+        const midH = 114;
+        const halfW = (leftW - 14) / 2;
+
+        canvasRoundRect(ctx, pad, midY, halfW, midH, 16);
+        ctx.fillStyle = 'rgba(17, 28, 51, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#1e2d4a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('TOTAL (' + data.games.length + 'G)', pad + 18, midY + 16);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '900 46px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(String(data.totalPins), pad + 18, midY + 46);
+
+        canvasRoundRect(ctx, pad + halfW + 14, midY, halfW, midH, 16);
+        ctx.fillStyle = 'rgba(17, 28, 51, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#1e2d4a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('HIGH GAME', pad + halfW + 32, midY + 16);
+        ctx.fillStyle = data.highGame >= 200 ? '#10b981' : '#f8fafc';
+        ctx.font = '900 46px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(String(data.highGame), pad + halfW + 32, midY + 46);
+
+        // Left: 2x2 Stats Grid
+        const stStartY = midY + midH + 14;
+        const stTotalH = bodyY + bodyH - stStartY;
+        const stH = (stTotalH - 14) / 2;
+        statItems.forEach((it, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          drawStatCard(ctx, pad + col * (halfW + 14), stStartY + row * (stH + 14), halfW, stH, it.label, it.val, it.sub, it.pct, it.color);
+        });
+
+        // Right: Game Score Sheets
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 16px ui-monospace, "SF Mono", Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('GAME SCORES  ·  10-FRAME SHEET', rightX + 4, bodyY);
+
+        drawGamesListArea(ctx, rightX, bodyY + 28, rightW, bodyH - 28, data.games);
+
+        // Footer
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 14px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText('記録用青北  ·  BOWLING SCORE SUMMARY', W - pad, H - 22);
+
+      } else {
+        // 9:16 Story Vertical (1080 x 1920)
+        const pad = 48;
+        const cw = W - pad * 2;
+        const topY = 132;
+        drawShareHeader(ctx, pad, topY, cw, data, 1.05);
+
+        // Hero Card
+        const heroY = topY + 84;
+        const heroH = 264;
+        canvasRoundRect(ctx, pad, heroY, cw, heroH, 24);
+        const aveBg = ctx.createLinearGradient(pad, heroY, pad + cw, heroY + heroH);
+        aveBg.addColorStop(0, 'rgba(14, 165, 233, 0.24)');
+        aveBg.addColorStop(1, 'rgba(16, 185, 129, 0.14)');
+        ctx.fillStyle = aveBg;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '800 20px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('SESSION AVERAGE', W / 2, heroY + 24);
+
+        ctx.fillStyle = aveColor;
+        ctx.font = '900 104px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(aveStr, W / 2, heroY + 54);
+
+        // Sub row inside hero (TOTAL / HIGH GAME)
+        const pillY = heroY + 186;
+        const pillW = (cw - 64) / 2;
+        canvasRoundRect(ctx, pad + 24, pillY, pillW, 56, 14);
+        ctx.fillStyle = 'rgba(7, 13, 28, 0.65)';
+        ctx.fill();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('TOTAL (' + data.games.length + 'G)', pad + 44, pillY + 28);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '900 30px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(String(data.totalPins), pad + 24 + pillW - 20, pillY + 28);
+
+        const rPillX = pad + 24 + pillW + 16;
+        canvasRoundRect(ctx, rPillX, pillY, pillW, 56, 14);
+        ctx.fillStyle = 'rgba(7, 13, 28, 0.65)';
+        ctx.fill();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+        ctx.fillText('HIGH GAME', rPillX + 20, pillY + 28);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = data.highGame >= 200 ? '#10b981' : '#f8fafc';
+        ctx.font = '900 30px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText(String(data.highGame), rPillX + pillW - 20, pillY + 28);
+
+        // 2x2 Stats Grid
+        const stY = heroY + heroH + 24;
+        const stGap = 16;
+        const stW = (cw - stGap) / 2;
+        const stH = 148;
+        statItems.forEach((it, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          drawStatCard(ctx, pad + col * (stW + stGap), stY + row * (stH + stGap), stW, stH, it.label, it.val, it.sub, it.pct, it.color);
+        });
+
+        // Score Sheets Section
+        const listLabelY = stY + stH * 2 + stGap + 28;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 18px ui-monospace, "SF Mono", Consolas, monospace';
+        ctx.fillText('GAME SCORES  ·  10-FRAME SHEET', pad + 4, listLabelY);
+
+        const listY = listLabelY + 32;
+        const listH = H - listY - 148;
+        drawGamesListArea(ctx, pad, listY, cw, listH, data.games);
+
+        // Footer
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 17px ui-monospace, "SF Mono", Consolas, sans-serif';
+        ctx.fillText('記録用青北  ·  BOWLING SCORE SUMMARY', W / 2, H - 96);
+      }
+
+      return canvas;
+    }
+
+    function openShareImageModal(preferredSessionId) {
+      const validSessions = db.sessions.filter(s =>
+        getGamesBySession(s.session_id).some(g => getShotsByGame(g.game_id).length > 0)
+      );
+      if (!validSessions.length) {
+        showToast('画像を作成できる投球データがありません');
+        return;
+      }
+
+      let sid = preferredSessionId;
+      if (!sid || !validSessions.some(s => s.session_id === sid)) {
+        sid = validSessions.some(s => s.session_id === ui.sessionId)
+          ? ui.sessionId
+          : validSessions[validSessions.length - 1].session_id;
+      }
+      shareState.sessionId = sid;
+
+      const ratioOpts = [
+        { val: '1:1', title: '1:1 正方形', sub: 'X / Instagram' },
+        { val: '16:9', title: '16:9 横長', sub: 'X 投稿向け' },
+        { val: '9:16', title: '9:16 縦長', sub: 'ストーリー' }
+      ];
+
+      openModal(
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'
+        + '<div style="font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px;color:var(--blue);">' + ICON_SHARE_SVG + '<span style="color:var(--text-main);">SNS結果画像を作成</span></div>'
+        + '<button onclick="closeModal()" style="color:#94a3b8;font-size:12px;font-weight:800;">閉じる</button>'
+        + '</div>'
+        + '<div style="display:flex;flex-direction:column;gap:10px;">'
+        +   '<div>'
+        +     '<label class="form-lbl">対象セッション</label>'
+        +     '<select id="share-session-sel" class="form-select" onchange="changeShareSession(this.value)">'
+        +       validSessions.slice().reverse().map(s => {
+                  const cnt = getGamesBySession(s.session_id).filter(g => getShotsByGame(g.game_id).length > 0).length;
+                  return '<option value="' + s.session_id + '" ' + (s.session_id === sid ? 'selected' : '') + '>'
+                    + escHtml(s.date) + ' [' + escHtml(s.event_type) + '] (' + cnt + 'G)</option>';
+                }).join('')
+        +     '</select>'
+        +   '</div>'
+        +   '<div>'
+        +     '<label class="form-lbl">画像サイズ・比率</label>'
+        +     '<div class="share-ratio-bar">'
+        +       ratioOpts.map(o =>
+                  '<button type="button" class="share-ratio-btn ' + (shareState.ratio === o.val ? 'active' : '') + '" data-ratio="' + o.val + '" onclick="changeShareRatio(\'' + o.val + '\')">'
+                  + '<span>' + o.title + '</span><span class="ratio-sub">' + o.sub + '</span>'
+                  + '</button>'
+                ).join('')
+        +     '</div>'
+        +   '</div>'
+        +   '<div class="share-preview-wrap">'
+        +     '<img id="share-preview-img" class="share-preview-img" alt="SNS結果画像プレビュー">'
+        +   '</div>'
+        +   '<div style="font-size:10px;color:#64748b;text-align:center;">iPhoneではプレビュー画像を長押しして「写真に保存」することもできます</div>'
+        +   '<div class="grid-2">'
+        +     '<button type="button" class="btn-secondary" onclick="downloadShareImage()">画像を保存 (PNG)</button>'
+        +     '<button type="button" class="btn-primary" onclick="nativeShareImage()">SNSへ共有</button>'
+        +   '</div>'
+        + '</div>'
+      );
+
+      updateSharePreview();
+    }
+
+    function changeShareSession(sid) {
+      shareState.sessionId = sid;
+      updateSharePreview();
+    }
+
+    function changeShareRatio(ratio) {
+      shareState.ratio = ratio;
+      document.querySelectorAll('.share-ratio-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-ratio') === ratio);
+      });
+      updateSharePreview();
+    }
+
+    function updateSharePreview() {
+      const data = buildShareSessionData(shareState.sessionId);
+      if (!data) return;
+      const canvas = drawShareCanvas(data, shareState.ratio);
+      const dataUrl = canvas.toDataURL('image/png');
+      shareState.dataUrl = dataUrl;
+      const ratioSlug = shareState.ratio.replace(':', 'x');
+      shareState.filename = 'bowling_' + (data.session.date || todayStr()) + '_' + ratioSlug + '.png';
+      const img = document.getElementById('share-preview-img');
+      if (img) img.src = dataUrl;
+    }
+
+    function downloadShareImage() {
+      if (!shareState.dataUrl) return;
+      try {
+        const a = document.createElement('a');
+        a.href = shareState.dataUrl;
+        a.download = shareState.filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('PNG画像を保存しました');
+      } catch (e) {
+        showToast('画像を長押しして保存してください');
+      }
+    }
+
+    async function nativeShareImage() {
+      if (!shareState.dataUrl) return;
+      try {
+        const res = await fetch(shareState.dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], shareState.filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: '記録用青北 ボウリング結果'
+          });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      downloadShareImage();
     }
 
     // =========================================================================
