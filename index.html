@@ -2704,6 +2704,11 @@
         +     '<textarea rows="3" class="form-textarea" placeholder="例: 5Fから手前が枯れて厚め。2:1インで安定。" onchange="updateGameField(\'memo\', this.value)">' + escHtml(g.memo || '') + '</textarea>'
         +   '</div>'
         +   '<button class="btn-primary" onclick="closeModal(); render();">完了</button>'
+        +   (getGamesBySession(g.session_id).length > 1 ? (
+              '<div style="margin-top:4px;padding-top:10px;border-top:1px solid #1e2d4a;">'
+              + '<button type="button" class="btn-danger" onclick="requestDeleteGame(\'' + g.game_id + '\')">' + ICON_TRASH_SVG + '<span>このゲーム (G' + g.game_no + ') を削除</span></button>'
+              + '</div>'
+            ) : '')
         + '</div>'
       );
     }
@@ -2770,8 +2775,64 @@
         +     '<button class="btn-secondary" onclick="openSessionFormModal(\'' + s.session_id + '\')">セッション編集</button>'
         +     '<button class="btn-primary" onclick="openSessionFormModal(null)">+ 新規セッション</button>'
         +   '</div>'
+        +   (sg.length > 1 ? (
+              '<div style="margin-top:2px;padding-top:10px;border-top:1px solid #1e2d4a;">'
+              + '<button type="button" class="btn-danger" onclick="requestDeleteGame(\'' + g.game_id + '\')">' + ICON_TRASH_SVG + '<span>選択中のゲーム (G' + g.game_no + ') を削除</span></button>'
+              + '</div>'
+            ) : '')
         + '</div>'
       );
+    }
+
+    function requestDeleteGame(gameId) {
+      const g = getGame(gameId);
+      if (!g) return;
+      const sg = getGamesBySession(g.session_id);
+      if (sg.length <= 1) {
+        showToast('最低1ゲームは残す必要があります（セッション削除は一覧から）');
+        return;
+      }
+      const gShots = getShotsByGame(g.game_id);
+      const sc = calcScore(gShots).totalScore;
+      const detail = gShots.length > 0
+        ? ('G' + g.game_no + '（' + gShots.length + '投 / ' + sc + '点）を削除します。このゲームの投球記録も消去され、以降のゲーム番号が振り直されます。')
+        : ('G' + g.game_no + '（未入力・0投）を削除します。以降のゲーム番号は自動で振り直されます。');
+
+      showConfirm('G' + g.game_no + ' を削除しますか？', detail, function() {
+        executeDeleteGame(g.game_id);
+      }, '削除する');
+    }
+
+    function executeDeleteGame(gameId) {
+      const g = getGame(gameId);
+      if (!g) return;
+      const sid = g.session_id;
+      const sg = getGamesBySession(sid);
+      if (sg.length <= 1) {
+        showToast('最低1ゲームは残す必要があります');
+        return;
+      }
+      const delNo = g.game_no;
+      const delIdx = sg.findIndex(x => x.game_id === gameId);
+
+      db.shots = db.shots.filter(sh => sh.game_id !== gameId);
+      db.games = db.games.filter(x => x.game_id !== gameId);
+
+      const remaining = getGamesBySession(sid);
+      remaining.forEach((x, idx) => {
+        x.game_no = idx + 1;
+      });
+
+      if (ui.gameId === gameId) {
+        const nextIdx = Math.max(0, Math.min(delIdx - 1, remaining.length - 1));
+        ui.gameId = remaining[nextIdx].game_id;
+      }
+
+      saveDB();
+      closeModal();
+      syncCursorToNext();
+      render();
+      showToast('G' + delNo + ' を削除しました');
     }
 
     function toggleSessionMode() {
